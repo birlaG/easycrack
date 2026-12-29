@@ -5,7 +5,7 @@ from django.contrib.auth import views as auth
 from django.urls import path
 from core import views
 
-admin.site.site_header = "Exam Prep — Admin"
+admin.site.site_header = "EasyCrack — Admin"
 
 urlpatterns = [
     path("admin/", admin.site.urls),

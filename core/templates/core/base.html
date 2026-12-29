@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Exam Prep{% endblock %}</title>
+<title>{% block title %}EasyCrack{% endblock %}</title>
 <link rel="stylesheet" href="/static/notebook.css">
 <style>
 :root{--ink:#17202a;--mute:#66717d;--bg:#f5f6f8;--card:#fff;--line:#dfe3e8;--accent:#1f5f99;--good:#1b7f4b;--bad:#b3372f;--warm:#8a5a00}
@@ -22,7 +22,7 @@ input,textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--line);
 .row{display:flex;justify-content:space-between;gap:8px;margin:16px 0}
 .pre{white-space:pre-line}summary{cursor:pointer;color:var(--accent)}[hidden]{display:none}
 </style></head><body>
-<header><div><b><a href="/">Exam Prep</a></b>
+<header><div><b><a href="/">EasyCrack</a></b>
 {% if user.is_authenticated %}<a href="/revise/">Revise</a>{% if user.is_staff %}<a href="/admin/">Admin</a>{% endif %}
 <form method="post" action="/logout/">{% csrf_token %}<button class="ghost">Log out</button></form>
 {% else %}<a href="/login/">Log in</a><a href="/signup/">Sign up</a>{% endif %}

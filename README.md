@@ -1,4 +1,4 @@
-# Exam Prep
+# EasyCrack
 
 Students solve previous year papers one question at a time. After answering, **Open full note**
 opens one full handwritten-style note: why the answer is right, every option explained, detailed
@@ -65,8 +65,8 @@ Set `DJANGO_DEBUG=0`, a real `DJANGO_SECRET_KEY`, your domain, and Redis. Then:
 Run both as systemd services behind Nginx with HTTPS:
 
     client_max_body_size 100M;
-    location /static/        { alias /srv/examprep/staticfiles/; }
-    location /media/figures/ { alias /srv/examprep/media/figures/; }   # not the books or papers
+    location /static/        { alias /srv/easycrack/staticfiles/; }
+    location /media/figures/ { alias /srv/easycrack/media/figures/; }   # not the books or papers
     location / {
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host $host;
