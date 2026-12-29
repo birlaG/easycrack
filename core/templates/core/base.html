@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Exam Prep{% endblock %}</title>
+<link rel="stylesheet" href="/static/notebook.css">
+<style>
+:root{--ink:#17202a;--mute:#66717d;--bg:#f5f6f8;--card:#fff;--line:#dfe3e8;--accent:#1f5f99;--good:#1b7f4b;--bad:#b3372f;--warm:#8a5a00}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,"Noto Sans","Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--accent);text-decoration:none}header{background:var(--card);border-bottom:1px solid var(--line)}
+header div,main{max-width:780px;margin:auto;padding:12px 16px}header div{display:flex;gap:16px;align-items:center}
+header b{margin-right:auto}header form{margin:0}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+.mute{color:var(--mute);font-size:14px}h1{font-size:24px}h2{font-size:18px;margin-top:28px}h3{font-size:16px;margin:0 0 6px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:9px 16px}
+.ghost,button.ghost{background:#fff;color:var(--accent)}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border-color:var(--line);margin:8px 0;white-space:pre-line}
+.opt.good{border-color:var(--good);background:#e8f6ee}.opt.bad{border-color:var(--bad);background:#fdeceb}
+.badge{display:inline-block;font-size:12px;border:1px solid #e5c46b;background:#fff6dc;color:var(--warm);border-radius:20px;padding:1px 9px;margin:2px 4px 2px 0}
+.src{display:block;font-size:12px;color:var(--mute);margin-top:6px}
+.right{border-left:4px solid var(--good)}.wrong{border-left:4px solid var(--line)}
+input,textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px}
+.row{display:flex;justify-content:space-between;gap:8px;margin:16px 0}
+.pre{white-space:pre-line}summary{cursor:pointer;color:var(--accent)}[hidden]{display:none}
+</style></head><body>
+<header><div><b><a href="/">Exam Prep</a></b>
+{% if user.is_authenticated %}<a href="/revise/">Revise</a>{% if user.is_staff %}<a href="/admin/">Admin</a>{% endif %}
+<form method="post" action="/logout/">{% csrf_token %}<button class="ghost">Log out</button></form>
+{% else %}<a href="/login/">Log in</a><a href="/signup/">Sign up</a>{% endif %}
+</div></header><main>{% block body %}{% endblock %}</main></body></html>

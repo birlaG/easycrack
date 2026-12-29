@@ -1,0 +1,44 @@
+{% load note %}{% if missing %}<div class="card mute">The note is not ready for this question yet.</div>{% else %}
+<article class="notebook">
+<h2 class="title">{{ d.title }}</h2>
+{% if asked %}<p><span class="tape">asked before</span><br>{% include "core/_history.html" with history=asked %}</p>{% endif %}
+
+<h3>Answer: {{ q.correct }}. Why?</h3><p class="pre">{{ d.why_correct|hl }}</p>
+
+<h3>All options, one by one</h3>
+{% for o in d.options %}<section class="option {% if o.right %}right{% endif %}">
+ <h4>{% if o.right %}✔{% else %}✘{% endif %} {{ o.label }}. {{ o.concept }}</h4>
+ <p>{{ o.about|hl }}</p><p><b>{{ o.verdict|hl }}</b></p>
+ <ul>{% for f in o.facts %}<li>{{ f|hl }}</li>{% endfor %}</ul>
+ {% include "core/_history.html" with history=o.history %}
+ {% include "core/_src.html" with sources=o.sources %}
+</section>{% endfor %}
+
+{% for s in d.sections %}<section><h3>{{ forloop.counter }}. {{ s.heading }}</h3>
+ {% include "core/_history.html" with history=s.history %}
+ {% include "core/_blocks.html" with blocks=s.blocks %}
+ {% include "core/_src.html" with sources=s.sources %}</section>{% endfor %}
+
+{% if d.traps %}<h3>Do not get confused</h3><ul class="traps">{% for t in d.traps %}<li>{{ t|hl }}</li>{% endfor %}</ul>{% endif %}
+
+<h3>Can be asked next</h3>
+<p class="mute">Practice questions written by AI. They are not previous year questions.</p>
+{% for f in d.future_questions %}<div class="practice"><p class="pre"><b>{{ forloop.counter }}.</b> {{ f.question }} <span class="badge">{{ f.angle }}</span></p>
+ <ol type="A">{% for right, text in f.choices %}<li>{{ text }}</li>{% endfor %}</ol>
+ <details><summary>Show answer</summary><p>{% for right, text in f.choices %}{% if right %}<mark>{{ text }}</mark>{% endif %}{% endfor %}<br>{{ f.explanation|hl }}</p></details>
+</div>{% endfor %}
+
+<h3>Quick revision</h3><div class="sticky"><ul>{% for r in d.quick_revision %}<li>{{ r|hl }}</li>{% endfor %}</ul></div>
+
+<div id="additions">{% for a in additions %}{% include "core/_addition.html" %}{% endfor %}</div>
+</article>
+
+<div class="card noprint">
+ <h3>Ask a doubt</h3>
+ <p class="mute">If your doubt brings something new, it is added to this note for everyone.</p>
+ <div id="replies">{% for x in doubts %}<p class="pre"><b>You: {{ x.ask }}</b>
+{{ x.reply }}</p>{% endfor %}</div>
+ <form id="doubt" data-url="/q/{{ q.id }}/ask/">{% csrf_token %}<textarea rows="3" maxlength="600" required placeholder="What is not clear?"></textarea><p><button>Ask</button></p></form>
+</div>
+<p class="noprint"><a class="btn ghost" href="/q/{{ q.id }}/note/">Open as full page</a></p>
+{% endif %}

@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}{% block body %}
+<h1>Revise</h1>
+<h2>Accuracy by topic (weakest first)</h2>
+{% for name, right, total, pct in topics %}<div class="card">{{ name }}: {{ right }} of {{ total }} ({{ pct }}%)</div>
+{% empty %}<p class="mute">Solve some questions first.</p>{% endfor %}
+<h2>Questions to try again</h2>
+{% for q in wrong %}<a class="card" href="/q/{{ q.id }}/">{{ q.text|truncatechars:120 }}<br><span class="mute">{{ q.paper }}</span></a>
+{% empty %}<p class="mute">Nothing pending.</p>{% endfor %}
+{% endblock %}

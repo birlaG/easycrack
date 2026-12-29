@@ -1,0 +1,44 @@
+{% extends "core/base.html" %}{% block body %}
+<p class="mute"><a href="/exam/{{ q.paper.exam.slug }}/">{{ q.paper.exam.name }}</a> · {{ q.paper }} · Question {{ position }} of {{ total }}</p>
+<div class="card">
+ <p class="pre"><b>Q{{ q.number }}.</b> {{ q.text }}</p>
+ {% if q.image %}<img src="{{ q.image.url }}" alt="Question figure" style="max-width:100%">{% endif %}
+ {% for o in q.options %}<button class="opt" data-label="{{ o.label }}">{{ o.label }}. {{ o.text }}</button>{% endfor %}
+ <p id="result" role="status"></p>
+ <button id="more" hidden>Open full note</button>
+</div>
+<div id="related"></div>
+<div class="row">
+ <span>{% if prev %}<a class="btn ghost" href="/q/{{ prev }}/">← Previous</a>{% endif %}</span>
+ <span>{% if next %}<a class="btn" href="/q/{{ next }}/">Next →</a>{% else %}<a class="btn" href="/revise/">Finish and revise</a>{% endif %}</span>
+</div>
+<form id="csrf">{% csrf_token %}</form>
+<script src="/static/doubt.js"></script>
+<script>
+const base = "/q/{{ q.id }}/", token = document.querySelector("#csrf input").value;
+const $ = s => document.querySelector(s);
+async function post(url, data) {
+  const r = await fetch(url, {method: "POST", headers: {"X-CSRFToken": token}, body: new URLSearchParams(data)});
+  return r.json().catch(() => ({error: "Something went wrong. Reload and try again."}));
+}
+document.querySelectorAll(".opt").forEach(b => b.onclick = async () => {
+  const d = await post(base + "answer/", {chosen: b.dataset.label});
+  if (d.error) return $("#result").textContent = d.error;
+  document.querySelectorAll(".opt").forEach(x => {
+    x.disabled = true;
+    if (x.dataset.label === d.correct) x.classList.add("good");
+  });
+  if (!d.ok) b.classList.add("bad");
+  $("#result").textContent = (d.ok ? "Correct." : "Not correct. The answer is " + d.correct + ".")
+    + (d.official ? " (official key)" : " (not from an official key)")
+    + (d.doubt ? " Please verify: " + d.doubt + "." : "");
+  $("#more").hidden = false;
+});
+$("#more").onclick = async () => {
+  $("#more").disabled = true;
+  const r = await fetch(base + "related/");
+  $("#related").innerHTML = r.ok ? await r.text() : "Could not load. Reload and try again.";
+  wireDoubt();
+};
+</script>
+{% endblock %}

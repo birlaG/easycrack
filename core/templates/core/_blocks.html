@@ -1,0 +1,10 @@
+{% load note %}{% for b in blocks %}
+{% if b.type == "points" %}{% if b.text %}<p><b>{{ b.text|hl }}</b></p>{% endif %}<ul>{% for i in b.items %}<li>{{ i|hl }}</li>{% endfor %}</ul>
+{% elif b.type == "table" %}<div class="scroll"><table>{% if b.text %}<caption>{{ b.text|hl }}</caption>{% endif %}
+  {% for row in b.rows %}<tr>{% for cell in row %}{% if forloop.parentloop.first %}<th>{{ cell|hl }}</th>{% else %}<td>{{ cell|hl }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</table></div>
+{% elif b.type == "flow" %}{% if b.text %}<p><b>{{ b.text|hl }}</b></p>{% endif %}<ol class="flow">{% for i in b.items %}<li>{{ i|hl }}</li>{% endfor %}</ol>
+{% elif b.type == "remember" %}<div class="sticky"><b>★ Remember</b><br>{{ b.text|hl }}</div>
+{% elif b.type == "trick" %}<div class="sticky pink"><b>✎ Memory trick</b><br>{{ b.text|hl }}</div>
+{% elif b.type == "example" %}<div class="sticky blue"><b>Example</b><br>{{ b.text|hl }}</div>
+{% else %}<p class="pre">{{ b.text|hl }}</p>{% endif %}
+{% endfor %}

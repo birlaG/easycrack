@@ -1,0 +1,1302 @@
+[
+{
+"number": 1,
+"text": "The energy of a closed and isolated system",
+"options": [
+"remains constant",
+"increases",
+"decreases",
+"None of the above"
+],
+"answer": "A",
+"topic": "Thermodynamics and energy",
+"doubt": ""
+},
+{
+"number": 2,
+"text": "Which law of thermodynamics states that “equal volume of gases at the same temperature and pressure contains the same number of molecules”?",
+"options": [
+"Charles’ law",
+"Boyle’s law",
+"Avogadro’s law",
+"Kick’s law"
+],
+"answer": "C",
+"topic": "Thermodynamics and energy",
+"doubt": ""
+},
+{
+"number": 3,
+"text": "Polytropic expansion differs from adiabatic expansion in that the",
+"options": [
+"heat is added during the process",
+"heat is removed during the process",
+"heat may be added or removed during the process",
+"None of the above"
+],
+"answer": "C",
+"topic": "Thermodynamics and energy",
+"doubt": ""
+},
+{
+"number": 4,
+"text": "Paraboloidal dish-type solar collector can produce temperature up to",
+"options": [
+"1000 °C",
+"2000 °C",
+"3000 °C",
+"4000 °C"
+],
+"answer": "C",
+"topic": "Thermodynamics and energy",
+"doubt": "textbook figure; real dishes vary widely"
+},
+{
+"number": 5,
+"text": "Keeping the other factors constant, a floating drum-type biogas plant",
+"options": [
+"produces higher gas than fixed dome-type plant",
+"produces lesser gas than fixed dome-type plant",
+"produces gas equal to a fixed dome-type plant",
+"produces either equal or less gas than fixed dome-type plant"
+],
+"answer": "A",
+"topic": "Thermodynamics and energy",
+"doubt": "comparison depends on design and leakage"
+},
+{
+"number": 6,
+"text": "In an updraft gasifier, the temperature of oxidation zone ranges between",
+"options": [
+"500 °C–700 °C",
+"600 °C–800 °C",
+"700 °C–900 °C",
+"1000 °C–1200 °C"
+],
+"answer": "D",
+"topic": "Thermodynamics and energy",
+"doubt": ""
+},
+{
+"number": 7,
+"text": "Wind with 6 as Beaufort number will have speed in the range of",
+"options": [
+"3.6 m/s–5 m/s",
+"5.8 m/s–6.5 m/s",
+"11 m/s–14 m/s",
+"17 m/s–21 m/s"
+],
+"answer": "C",
+"topic": "Thermodynamics and energy",
+"doubt": ""
+},
+{
+"number": 8,
+"text": "The solidity of a windmill with 6 m rotor having 30 blades each of 30 cm width would be",
+"options": [
+"7.95%",
+"6.95%",
+"7.50%",
+"8.50%"
+],
+"answer": "A",
+"topic": "Thermodynamics and energy",
+"doubt": "as printed (30 blades) the solidity is about 47.7%; A is right only for 5 blades"
+},
+{
+"number": 9,
+"text": "The assumption of the ideal Otto cycle is",
+"options": [
+"piston has zero friction in the cylinder",
+"only air is used in the cylinder",
+"no heat transfer takes place through engine wall",
+"All of the above"
+],
+"answer": "D",
+"topic": "Farm power and tractors",
+"doubt": ""
+},
+{
+"number": 10,
+"text": "Octane Number Requirement (ONR) of an engine is affected by",
+"options": [
+"air-fuel ratio",
+"combustion chamber design",
+"ignition timing",
+"All of the above"
+],
+"answer": "D",
+"topic": "Farm power and tractors",
+"doubt": ""
+},
+{
+"number": 11,
+"text": "Gum content in engine fuel causes",
+"options": [
+"sticking of intake valve",
+"sticking of exhaust valve",
+"cleaning of piston",
+"cleaning of exhaust valve"
+],
+"answer": "A",
+"topic": "Farm power and tractors",
+"doubt": ""
+},
+{
+"number": 12,
+"text": "Which of the following is an absorption dynamometer?",
+"options": [
+"Prony brake dynamometer",
+"Hydraulic dynamometer",
+"Air-brake dynamometer",
+"All of the above"
+],
+"answer": "D",
+"topic": "Farm power and tractors",
+"doubt": ""
+},
+{
+"number": 13,
+"text": "Tractors in the range of 60–90 Pto HP has Pto speed of",
+"options": [
+"540 r.p.m. only",
+"1000 r.p.m. only",
+"both 540 r.p.m. and 1000 r.p.m.",
+"1200 r.p.m. only"
+],
+"answer": "C",
+"topic": "Farm power and tractors",
+"doubt": ""
+},
+{
+"number": 14,
+"text": "The danger of overturning of tractor can be reduced by",
+"options": [
+"careful driving",
+"proper location of CG",
+"proper location of hitch point",
+"All of the above"
+],
+"answer": "D",
+"topic": "Farm power and tractors",
+"doubt": ""
+},
+{
+"number": 15,
+"text": "The value of tractive efficiency of a tractor, on stubble and ploughed surface, reaches to its peak at",
+"options": [
+"1/3rd of maximum drawbar load",
+"2/3rd of maximum drawbar load",
+"3/4th of maximum drawbar load",
+"equal to maximum drawbar load"
+],
+"answer": "B",
+"topic": "Farm power and tractors",
+"doubt": "textbook value, not verified"
+},
+{
+"number": 16,
+"text": "In a clutch, abnormal wearing of lining may occur due to",
+"options": [
+"insufficient pedal free play",
+"warped pressure plate",
+"overriding of the clutch pedal",
+"All of the above"
+],
+"answer": "D",
+"topic": "Farm power and tractors",
+"doubt": ""
+},
+{
+"number": 17,
+"text": "In general, the tractor engine oil should be changed after",
+"options": [
+"50 hours of working",
+"100 hours of working",
+"120 hours of working",
+"150 hours of working"
+],
+"answer": "C",
+"topic": "Farm power and tractors",
+"doubt": "depends on tractor and oil; follow the maker's manual"
+},
+{
+"number": 18,
+"text": "Tractive-and transmission-coefficient for track-type tractor on soft ground would be",
+"options": [
+"0.20 to 0.30",
+"0.50 to 0.60",
+"0.80 to 0.85",
+"None of the above"
+],
+"answer": "C",
+"topic": "Farm power and tractors",
+"doubt": "published coefficient tables differ"
+},
+{
+"number": 19,
+"text": "For complete closure of engine valve, a clearance of _____ is provided at the end of the valve stem.",
+"options": [
+"0.15 mm–0.41 mm",
+"0.31 mm–0.51 mm",
+"0.50 mm–0.60 mm",
+"None of the above"
+],
+"answer": "A",
+"topic": "Farm power and tractors",
+"doubt": "depends on the engine"
+},
+{
+"number": 20,
+"text": "Weldability of a metal depends upon its",
+"options": [
+"melting point",
+"thermal conductivity",
+"thermal expansion",
+"All of the above"
+],
+"answer": "D",
+"topic": "Workshop technology",
+"doubt": ""
+},
+{
+"number": 21,
+"text": "In oxy-acetylene welding, the temperature of flame in its hottest region is about",
+"options": [
+"2800 °C",
+"3000 °C",
+"3200 °C",
+"3450 °C"
+],
+"answer": "C",
+"topic": "Workshop technology",
+"doubt": "neutral flame is about 3200 °C; an oxidising flame is hotter"
+},
+{
+"number": 22,
+"text": "The size of a shaper is determined by",
+"options": [
+"overall dimensions of shaper",
+"maximum length of stroke",
+"the size of shaping tool",
+"None of the above"
+],
+"answer": "B",
+"topic": "Workshop technology",
+"doubt": ""
+},
+{
+"number": 23,
+"text": "Based on its method of mounting, which is a class of milling cutter?",
+"options": [
+"Arbor type",
+"Shank type",
+"Facing type",
+"All of the above"
+],
+"answer": "D",
+"topic": "Workshop technology",
+"doubt": ""
+},
+{
+"number": 24,
+"text": "The effective field capacity of a machine depends on",
+"options": [
+"rated width of machine",
+"time lost during field operation",
+"percentage of rated width actually utilized",
+"All of the above"
+],
+"answer": "D",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 25,
+"text": "The draft requirement for a coulter, in plough-coulter combination, is about",
+"options": [
+"5–10% of total draft",
+"10–17% of total draft",
+"15–20% of total draft",
+"20–22% of total draft"
+],
+"answer": "B",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 26,
+"text": "In a high-pressure orchard sprayer, the favourable condition for good foliage penetration is",
+"options": [
+"small spray angle",
+"large droplet size",
+"high discharge velocity from spray nozzle",
+"All of the above"
+],
+"answer": "D",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 27,
+"text": "In a field forage chopper, the length of cut can be varied by",
+"options": [
+"changing the speed of feed mechanism",
+"changing the number of knives",
+"changing the speed of cutting head",
+"All of the above"
+],
+"answer": "D",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 28,
+"text": "According to D. Hunt, which of the following parameters is directly proportional to the width of an implement?",
+"options": [
+"Initial cost of the implement",
+"Operating cost of tractor per hour",
+"Operating cost of implement per hour",
+"All of the above"
+],
+"answer": "A",
+"topic": "Farm machinery",
+"doubt": "based on recall of Hunt's cost relations"
+},
+{
+"number": 29,
+"text": "The advantage of mechanization is",
+"options": [
+"timely application of input",
+"drudgery reduction",
+"increased cropping intensity",
+"All of the above"
+],
+"answer": "D",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 30,
+"text": "In case of cultivated lands, the depth of soil of ‘plough layer’ ranges between",
+"options": [
+"10 cm to 15 cm from the ground surface",
+"15 cm to 20 cm from the ground surface",
+"20 cm to 30 cm from the ground surface",
+"None of the above"
+],
+"answer": "B",
+"topic": "Farm machinery",
+"doubt": "sources give different depth ranges"
+},
+{
+"number": 31,
+"text": "Useful forces are the forces that a plough must overcome in",
+"options": [
+"soil cutting, lifting, inverting and pulverizing",
+"soil cutting only",
+"soil pulverizing only",
+"moving of soil only"
+],
+"answer": "A",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 32,
+"text": "If a subsoiler is working too deep below the hard pan, then it will cause",
+"options": [
+"increased area of soil disturbance",
+"less draft",
+"smearing of soil",
+"All of the above"
+],
+"answer": "C",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 33,
+"text": "Cambridge roller has",
+"options": [
+"a single roller with smooth surface",
+"more than one roller with ribbed surface",
+"more than one roller with smooth surface",
+"single roller with ribbed surface"
+],
+"answer": "B",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 34,
+"text": "PVC pipe used as seed tube of seed drill should have internal diameter of",
+"options": [
+"25 mm–30 mm",
+"45 mm–50 mm",
+"50 mm–60 mm",
+"60 mm–70 mm"
+],
+"answer": "A",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 35,
+"text": "A grubber weeder is used for weeding and interculture operation in",
+"options": [
+"lowland row crops",
+"upland row crops",
+"both lowland and upland row crops",
+"None of the above"
+],
+"answer": "B",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 36,
+"text": "Which of the following sprayers produces uniform size droplets?",
+"options": [
+"Knapsack sprayer",
+"Foot sprayer",
+"CDA sprayer",
+"Boom-type field sprayer"
+],
+"answer": "C",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 37,
+"text": "In mechanical harvesting, the lodged crop",
+"options": [
+"increases machine efficiency",
+"decreases machine efficiency",
+"does not affect machine efficiency at all",
+"Machine efficiency remains same as in case of upright crop"
+],
+"answer": "B",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 38,
+"text": "Compared to a wide cylinder, a narrow cylinder combine has",
+"options": [
+"small size of threshing cylinder",
+"large size of threshing cylinder",
+"equal size of threshing cylinder",
+"None of the above"
+],
+"answer": "A",
+"topic": "Farm machinery",
+"doubt": "wording is unclear"
+},
+{
+"number": 39,
+"text": "Which of the following threshers produces fine quality Bhusa?",
+"options": [
+"Syndicator thresher",
+"Wire loop thresher",
+"Rasp bar thresher",
+"Axial flow thresher"
+],
+"answer": "A",
+"topic": "Farm machinery",
+"doubt": ""
+},
+{
+"number": 40,
+"text": "Rectangular balers are more popular due to",
+"options": [
+"smaller size of bales",
+"higher field efficiency",
+"less power requirement",
+"All of the above"
+],
+"answer": "B",
+"topic": "Farm machinery",
+"doubt": "more than one option is arguable"
+},
+{
+"number": 41,
+"text": "As per BIS recommendation, the minimum weight of flywheel of a hand chaff cutter is",
+"options": [
+"25 kg",
+"24 kg",
+"27 kg",
+"26 kg"
+],
+"answer": "A",
+"topic": "Farm machinery",
+"doubt": "BIS figure not verified"
+},
+{
+"number": 42,
+"text": "In order to determine puddling index, the soil-water suspension is kept undisturbed for",
+"options": [
+"12 hours",
+"16 hours",
+"18 hours",
+"24 hours"
+],
+"answer": "D",
+"topic": "Farm machinery",
+"doubt": "BIS test figure not verified"
+},
+{
+"number": 43,
+"text": "The distribution line of food processing operations in the industry follows the system of",
+"options": [
+"straight-line layout",
+"L-layout",
+"U-layout",
+"All of the above"
+],
+"answer": "D",
+"topic": "Food processing",
+"doubt": ""
+},
+{
+"number": 44,
+"text": "In freezing of food product for storage, the product is kept in temperature range of",
+"options": [
+"3 °C to 5 °C",
+"–10 °C to –15 °C",
+"–18 °C to –25 °C",
+"–3 °C to –5 °C"
+],
+"answer": "C",
+"topic": "Food processing",
+"doubt": ""
+},
+{
+"number": 45,
+"text": "1 kg mole of gas at 273 K occupies",
+"options": [
+"16.4 m³ volume",
+"18.4 m³ volume",
+"20.4 m³ volume",
+"22.4 m³ volume"
+],
+"answer": "D",
+"topic": "Food processing",
+"doubt": ""
+},
+{
+"number": 46,
+"text": "A fluid is said to be Newtonian fluid if it",
+"options": [
+"has high viscosity",
+"shows linear relationship between shear stress and strain",
+"has low viscosity",
+"shows non-linear relationship between shear stress and strain"
+],
+"answer": "B",
+"topic": "Food processing",
+"doubt": ""
+},
+{
+"number": 47,
+"text": "Which one of the following is a non-Newtonian fluid?",
+"options": [
+"Water",
+"Coconut oil",
+"Solution of sugar",
+"Glycerol"
+],
+"answer": "C",
+"topic": "Food processing",
+"doubt": "all four listed liquids are normally treated as Newtonian; the question looks wrong"
+},
+{
+"number": 48,
+"text": "The advantage of processing of harvested crop is",
+"options": [
+"reduction in keeping quality",
+"deteriorating materials changed into food materials",
+"limited use of agro-processing industries",
+"unemployment increases"
+],
+"answer": "B",
+"topic": "Food processing",
+"doubt": ""
+},
+{
+"number": 49,
+"text": "For transportation of grain with a belt conveyor, the speed of belt should not increase more than",
+"options": [
+"1.5 m/s",
+"2.5 m/s",
+"3.5 m/s",
+"4.5 m/s"
+],
+"answer": "C",
+"topic": "Food processing",
+"doubt": "limit differs between sources"
+},
+{
+"number": 50,
+"text": "The capacity of a screw conveyor is not influenced by",
+"options": [
+"screw diameter",
+"inclination of screw blade",
+"speed of blade",
+"None of the above"
+],
+"answer": "D",
+"topic": "Food processing",
+"doubt": ""
+},
+{
+"number": 51,
+"text": "In pneumatic conveying, the air velocity required for dispersion of bulk material, is in the range of",
+"options": [
+"15 m/s–30 m/s",
+"12 m/s–25 m/s",
+"10 m/s–20 m/s",
+"8 m/s–15 m/s"
+],
+"answer": "A",
+"topic": "Food processing",
+"doubt": ""
+},
+{
+"number": 52,
+"text": "The important parameter for design and complete automatic clearing of bin is",
+"options": [
+"bin height",
+"feeding method of bin",
+"angle of grain friction",
+"All of the above"
+],
+"answer": "C",
+"topic": "Food processing",
+"doubt": ""
+},
+{
+"number": 53,
+"text": "Safe storing days of wheat for good germination, with initial moisture content of 15% and temperature of 23 °C, is",
+"options": [
+"5 days",
+"7 days",
+"10 days",
+"15 days"
+],
+"answer": "D",
+"topic": "Food processing",
+"doubt": "storage-life charts not checked"
+},
+{
+"number": 54,
+"text": "Pharmaceutical related products can be dried by",
+"options": [
+"spray drier",
+"tray drier",
+"tower drier",
+"rotary drier"
+],
+"answer": "A",
+"topic": "Food processing",
+"doubt": "spray and tray driers are both used"
+},
+{
+"number": 55,
+"text": "One ton of refrigeration is equivalent to the capacity to absorb heat at the rate of",
+"options": [
+"3.516 kW",
+"2.516 kW",
+"2.615 kW",
+"3.156 kW"
+],
+"answer": "A",
+"topic": "Food processing",
+"doubt": ""
+},
+{
+"number": 56,
+"text": "Separation of cream from milk can be best done by keeping the milk at temperature",
+"options": [
+"8 °C",
+"6 °C",
+"4 °C",
+"2 °C"
+],
+"answer": "C",
+"topic": "Food processing",
+"doubt": "depends on the separation method"
+},
+{
+"number": 57,
+"text": "The term ‘loss tangent’ is related with",
+"options": [
+"radiation heating",
+"microwave heating",
+"heat exchangers",
+"freezing"
+],
+"answer": "B",
+"topic": "Food processing",
+"doubt": ""
+},
+{
+"number": 58,
+"text": "Which of the following screens is more helpful for screening of wet material?",
+"options": [
+"Stationary screens",
+"Vibratory screens",
+"Gyratory screens",
+"All of the above"
+],
+"answer": "B",
+"topic": "Food processing",
+"doubt": ""
+},
+{
+"number": 59,
+"text": "The minimum and maximum wall thickness of a bag storage structure is limited to",
+"options": [
+"25 cm and 30 cm",
+"30 cm and 35 cm",
+"35 cm and 40 cm",
+"37.5 cm and 45 cm"
+],
+"answer": "D",
+"topic": "Storage and drying",
+"doubt": ""
+},
+{
+"number": 60,
+"text": "In a deep bin, the plane of rupture",
+"options": [
+"meets the opposite side before emerging from grain",
+"meets the grain surface before striking the bottom",
+"meets the grain surface before striking the opposite side",
+"None of the above"
+],
+"answer": "A",
+"topic": "Storage and drying",
+"doubt": ""
+},
+{
+"number": 61,
+"text": "The permissible loss for wheat, rye and barley stored in bulk in flat warehouses for over one year is",
+"options": [
+"0.12%",
+"0.20%",
+"1.2%",
+"12%"
+],
+"answer": "A",
+"topic": "Storage and drying",
+"doubt": "storage norm not verified"
+},
+{
+"number": 62,
+"text": "While designing of grain bin, which formula takes into account the friction between the grain and bin wall?",
+"options": [
+"Hydrostatic formula",
+"Rankine’s formula",
+"Janssen’s formula",
+"None of the above"
+],
+"answer": "C",
+"topic": "Storage and drying",
+"doubt": ""
+},
+{
+"number": 63,
+"text": "Which of the following factors affects the drying of grain in a dryer?",
+"options": [
+"Grain feed rate",
+"Type of dryer and drying method",
+"Depth of grain",
+"All of the above"
+],
+"answer": "D",
+"topic": "Storage and drying",
+"doubt": ""
+},
+{
+"number": 64,
+"text": "‘Grain isotherm’ is the relationship between",
+"options": [
+"ambient air temperature and air humidity",
+"grain temperature and grain moisture",
+"equilibrium moisture content and equilibrium relative humidity",
+"None of the above"
+],
+"answer": "C",
+"topic": "Storage and drying",
+"doubt": ""
+},
+{
+"number": 65,
+"text": "The surcharge angle formed by paddy grains is",
+"options": [
+"25°",
+"20°",
+"15°",
+"12°"
+],
+"answer": "C",
+"topic": "Storage and drying",
+"doubt": "handbook value not verified"
+},
+{
+"number": 66,
+"text": "Which of the following methods is used to obtain the reciprocating movement of the ram and quick return mechanism in a shaping machine?",
+"options": [
+"Crank and slotted link mechanism",
+"Whitworth quick return mechanism",
+"Hydraulic shaper mechanism",
+"All of the above"
+],
+"answer": "D",
+"topic": "Machines, materials and farm structures",
+"doubt": ""
+},
+{
+"number": 67,
+"text": "Which type of flow takes place in an extruder?",
+"options": [
+"Drag flow",
+"Pressure flow",
+"Leakage flow",
+"All of the above"
+],
+"answer": "D",
+"topic": "Machines, materials and farm structures",
+"doubt": ""
+},
+{
+"number": 68,
+"text": "In a compression test, even for a small strain, the Hookean elasticity does not exist in",
+"options": [
+"fruits",
+"vegetables",
+"cereal grains",
+"All of the above"
+],
+"answer": "D",
+"topic": "Machines, materials and farm structures",
+"doubt": ""
+},
+{
+"number": 69,
+"text": "Out of the following, which criterion is not considered while constructing a farm gate?",
+"options": [
+"Simple construction",
+"Sufficient height",
+"Weight of gate",
+"Maximum strength"
+],
+"answer": "D",
+"topic": "Machines, materials and farm structures",
+"doubt": "wording is unclear"
+},
+{
+"number": 70,
+"text": "Which of the following is a type of poultry house?",
+"options": [
+"Wire floored",
+"Deep litter",
+"Cage house",
+"All of the above"
+],
+"answer": "D",
+"topic": "Machines, materials and farm structures",
+"doubt": ""
+},
+{
+"number": 71,
+"text": "1 kg/cm² is approximately equal to",
+"options": [
+"10³ Pa",
+"10⁵ N/m²",
+"10⁴ N/m²",
+"None of the above"
+],
+"answer": "B",
+"topic": "Units and measurement",
+"doubt": ""
+},
+{
+"number": 72,
+"text": "The principle of working of the constant volume thermometer is based on",
+"options": [
+"Charles’ law",
+"Boyle’s law",
+"Gay-Lussac’s law",
+"the equation of state"
+],
+"answer": "C",
+"topic": "Units and measurement",
+"doubt": ""
+},
+{
+"number": 73,
+"text": "What should be the minimum field efficiency and puddling index of rotavator?",
+"options": [
+"85% and 75%",
+"80% and 70%",
+"75% and 65%",
+"65% and 75%"
+],
+"answer": "C",
+"topic": "Farm machinery: testing and economics",
+"doubt": "BIS figure not verified"
+},
+{
+"number": 74,
+"text": "The variation in dropping of seed and fertilizer in different feeding outlets separately shall not be more than _____% and _____% respectively from the average quantity.",
+"options": [
+"8, 12.5",
+"5, 10",
+"7, 12.5",
+"5, 12"
+],
+"answer": "C",
+"topic": "Farm machinery: testing and economics",
+"doubt": "BIS figure not verified"
+},
+{
+"number": 75,
+"text": "Sprayer pump variation in discharge rate between first and last collection pan shall not be more than",
+"options": [
+"± 4%",
+"±5%",
+"±6%",
+"±7%"
+],
+"answer": "B",
+"topic": "Farm machinery: testing and economics",
+"doubt": "BIS figure not verified"
+},
+{
+"number": 76,
+"text": "AS per BIS, the combine losses should not be more than _____ for wheat and paddy.",
+"options": [
+"1.5%",
+"2.5%",
+"3.5%",
+"4.5%"
+],
+"answer": "B",
+"topic": "Farm machinery: testing and economics",
+"doubt": "BIS figure not verified"
+},
+{
+"number": 77,
+"text": "The threshed grain received at main outlet with respect to total grain input expressed as percentage by mass is",
+"options": [
+"threshing efficiency",
+"cleaning efficiency",
+"winnowing efficiency",
+"None of the above"
+],
+"answer": "D",
+"topic": "Farm machinery: testing and economics",
+"doubt": ""
+},
+{
+"number": 78,
+"text": "Seed damage, multiple dropping of seeds and missing seeds are the disadvantages with",
+"options": [
+"horizontal cell plate-type planter",
+"inclined cell plate-type planter",
+"vertical plate-or drum-type planter",
+"All of the above"
+],
+"answer": "D",
+"topic": "Farm machinery: testing and economics",
+"doubt": ""
+},
+{
+"number": 79,
+"text": "RPM of medium speed engines is usually in the range of",
+"options": [
+"< 350",
+"350–1000",
+"1000–1500",
+"> 1500"
+],
+"answer": "B",
+"topic": "Farm machinery: testing and economics",
+"doubt": ""
+},
+{
+"number": 80,
+"text": "In combine harvester, the ratio of reel peripheral speed to forward speed (reel speed index) should normally be in the range of",
+"options": [
+"1.25 to 1.50",
+"1.50 to 1.75",
+"1.75 to 2.00",
+"2.00 to 2.50"
+],
+"answer": "A",
+"topic": "Farm machinery: testing and economics",
+"doubt": ""
+},
+{
+"number": 81,
+"text": "Mouldboard or MB plough is made up of",
+"options": [
+"soft centre steel",
+"mild steel",
+"high-carbon steel",
+"manganese steel"
+],
+"answer": "A",
+"topic": "Farm machinery: testing and economics",
+"doubt": ""
+},
+{
+"number": 82,
+"text": "The effective field capacity of a 1.6 m cutter bar reaper working at 2 kmph with field efficiency of 80% is",
+"options": [
+"0.256 ha/h",
+"0.256 acre/h",
+"0.156 ha/h",
+"0.356 acre/h"
+],
+"answer": "A",
+"topic": "Farm machinery: testing and economics",
+"doubt": ""
+},
+{
+"number": 83,
+"text": "The purchase price of tractor is ₹5,50,000, useful life is 10 years and salvage value is 10% of purchase price. Following the sum of the years digit method, the depreciation in third year is",
+"options": [
+"₹52,000",
+"₹62,000",
+"₹72,000",
+"₹82,000"
+],
+"answer": "C",
+"topic": "Farm machinery: testing and economics",
+"doubt": ""
+},
+{
+"number": 84,
+"text": "The purpose of lubrication is",
+"options": [
+"reducing friction effect",
+"cooling effect",
+"sealing effect",
+"All of the above"
+],
+"answer": "D",
+"topic": "Farm power and tractors",
+"doubt": ""
+},
+{
+"number": 85,
+"text": "Crown wheel is a part of",
+"options": [
+"differential system",
+"clutch system",
+"steering system",
+"brake system"
+],
+"answer": "A",
+"topic": "Farm power and tractors",
+"doubt": ""
+},
+{
+"number": 86,
+"text": "In forced feed lubricating system, pump is driven by",
+"options": [
+"camshaft",
+"crankshaft",
+"PTO shaft",
+"None of the above"
+],
+"answer": "A",
+"topic": "Farm power and tractors",
+"doubt": ""
+},
+{
+"number": 87,
+"text": "In paddy processing, parboiling is done to",
+"options": [
+"increase the moisture content",
+"minimize the breakage during milling",
+"minimize the head rice recovery",
+"All of the above"
+],
+"answer": "B",
+"topic": "Food processing and drying",
+"doubt": ""
+},
+{
+"number": 88,
+"text": "The energy necessary to cause a change in the particle size is directly proportional to the size of the particle raised to a power n is given as",
+"options": [
+"Bond’s law",
+"Kick’s law",
+"Rittinger’s law",
+"Hooke’s law"
+],
+"answer": "C",
+"topic": "Food processing and drying",
+"doubt": "the statement fits no single law cleanly"
+},
+{
+"number": 89,
+"text": "Which among the following is a food safety standard?",
+"options": [
+"ISO 9001",
+"ISO 22000",
+"ISO 14000",
+"All of the above"
+],
+"answer": "B",
+"topic": "Food processing and drying",
+"doubt": ""
+},
+{
+"number": 90,
+"text": "The Prevention of Food Adulteration Act is enforced by",
+"options": [
+"Ministry of Food Processing Industries",
+"Ministry of Health",
+"Ministry of Agriculture",
+"Ministry of Commerce"
+],
+"answer": "B",
+"topic": "Food processing and drying",
+"doubt": "this Act was replaced by the FSS Act, 2006"
+},
+{
+"number": 91,
+"text": "Which of the following is a biodegradable plastic packaging material?",
+"options": [
+"PET",
+"PLA",
+"PVC",
+"LDPE"
+],
+"answer": "B",
+"topic": "Food processing and drying",
+"doubt": ""
+},
+{
+"number": 92,
+"text": "Deep bed drying is characterized by",
+"options": [
+"ambient temperature drying",
+"uniform drying rate",
+"underground drying structure",
+"significant moisture and temperature gradients in bed"
+],
+"answer": "D",
+"topic": "Food processing and drying",
+"doubt": ""
+},
+{
+"number": 93,
+"text": "Screw conveyor is generally used to move grains horizontally; however, it can also be used up to an angle of",
+"options": [
+"15°",
+"30°",
+"45°",
+"90°"
+],
+"answer": "D",
+"topic": "Food processing and drying",
+"doubt": "depends on screw conveyor type"
+},
+{
+"number": 94,
+"text": "Fourier equation is used to calculate heat transfer by",
+"options": [
+"conduction",
+"convection",
+"radiation",
+"All of the above"
+],
+"answer": "A",
+"topic": "Food processing and drying",
+"doubt": ""
+},
+{
+"number": 95,
+"text": "Which physical property is necessary to evaluate aerodynamic properties of food in case of terminal velocity?",
+"options": [
+"Density",
+"Shape",
+"Drag coefficient",
+"All of the above"
+],
+"answer": "D",
+"topic": "Food processing and drying",
+"doubt": ""
+},
+{
+"number": 96,
+"text": "In which type of barn, the cows are housed and milked in the same building?",
+"options": [
+"Loose housing barn",
+"Open air barn",
+"Stanchion barn",
+"None of the above"
+],
+"answer": "C",
+"topic": "Farm structures",
+"doubt": ""
+},
+{
+"number": 97,
+"text": "For a thermodynamic system, work done in a process depends upon the",
+"options": [
+"state of the system",
+"path of the system",
+"nature of the system",
+"external pressure"
+],
+"answer": "B",
+"topic": "Thermodynamics and energy",
+"doubt": ""
+},
+{
+"number": 98,
+"text": "What is the mode of transfer of thermal energy through the movement of a liquid or a gas?",
+"options": [
+"Radiation",
+"Conduction",
+"Convection",
+"Evaporative cooling"
+],
+"answer": "C",
+"topic": "Thermodynamics and energy",
+"doubt": ""
+},
+{
+"number": 99,
+"text": "An instrument used to measure the solar radiation is",
+"options": [
+"thermometer",
+"pyrheliometer",
+"thermocouple",
+"All of the above"
+],
+"answer": "B",
+"topic": "Thermodynamics and energy",
+"doubt": ""
+},
+{
+"number": 100,
+"text": "A reflector used in solar power plant to reflect solar light is",
+"options": [
+"convex reflector",
+"concave reflector",
+"plain reflector",
+"All of the above"
+],
+"answer": "B",
+"topic": "Thermodynamics and energy",
+"doubt": ""
+}
+]

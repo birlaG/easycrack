@@ -1,0 +1,2 @@
+<section class="added"><span class="tape">{% if a.material_id %}added from new material{% else %}added from a student's doubt{% endif %}</span><h3>{{ a.title }}</h3>
+{% include "core/_blocks.html" with blocks=a.blocks %}</section>

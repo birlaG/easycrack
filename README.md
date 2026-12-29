@@ -1,0 +1,77 @@
+# Exam Prep
+
+Students solve previous year papers one question at a time. After answering, **Open full note**
+opens one full handwritten-style note: why the answer is right, every option explained, detailed
+sections with tables and diagrams, "asked in" links to other uploaded papers, traps, practice
+questions and quick revision. It is written once and is the same for every student.
+
+## Try it on your computer
+    python -m venv venv && source venv/bin/activate      # Windows: venv\Scripts\activate
+    pip install -r requirements.txt
+    python manage.py migrate
+    python manage.py createsuperuser
+    python manage.py load_bihar_adae    # Bihar ADAE Agri. Engg. paper, 100 questions for all students
+    python manage.py seed_demo          # optional small sample
+    python manage.py runserver
+
+Student site: http://127.0.0.1:8000  ·  Admin: http://127.0.0.1:8000/admin/
+
+For real uploads copy `.env.example` to `.env`, set `ANTHROPIC_API_KEY` (paid API, from the Claude
+Console), set `DJANGO_DEBUG=1` locally and remove the `REDIS_URL` line if you have no Redis.
+Without Redis the admin page waits until processing finishes.
+
+## The Bihar ADAE demo
+100 English questions. The booklet has **no answer key**: the answers were worked out by an AI and
+must be checked. Shaky ones show a "Please verify" line to students. Full sample notes: questions
+7, 8, 62, 82 and 83. To make the other notes, set your API key, then in Admin > Questions select them
+and **Regenerate explanation** (try 3 to 5 first). The year is stored as 2023 (from the paper code);
+change it in Admin if the exam was held in another year. When you have the official key, paste it into
+the paper's answer key and check each changed question in Admin.
+
+## Admin steps
+1. **Exams**: add the exam and pick the explanation language.
+2. **Materials**: upload notes, books, notebook photos, syllabus or paste articles. Wait for `done`.
+3. **Papers**: upload the old paper and paste the official answer key.
+4. **Questions**: read the red "Check" column, open **Read** to check the note, then **Publish**.
+   Nothing reaches students before this.
+5. **Additions**: doubts that brought new material. Confident answers are added at once
+   (`NOTE_AUTO_ADD=0` makes you approve each one). Hide or approve them here.
+6. Added new material later? In **Materials**, select it and run **Add new points to existing
+   notes**. The old note stays; only new points are appended. (**Regenerate** rewrites a note.)
+   A new paper needs nothing: "asked in" labels appear on old notes by themselves.
+
+## Good to know
+- Model: `claude-fable-5-2` (most capable, $8 / $40 per million input / output tokens). Expect very
+  roughly $0.40-0.70 per question note (an estimate, not measured). Check the Console after one paper.
+  For cheaper runs set `AI_MODEL=claude-opus-5-6` or `claude-sonnet-5-6`.
+- Upgrading from the first version: delete `db.sqlite3` and run `migrate` again.
+- The AI is not trained on your files. It searches them for each question, so new uploads are used
+  as soon as they are processed (for new or regenerated explanations).
+- Explanations are made once per question and reused, so student views cost nothing extra.
+  Doubts cost per use; `DOUBTS_PER_DAY` limits them.
+- "Asked in" links come only from your published papers. They match on concept names, so merge
+  duplicates if the same idea appears under two names.
+- Search is keyword based (SQLite FTS5). Material in Hindi with legacy fonts may extract wrongly;
+  check a sample. Test with one small paper before uploading many.
+- Upload only material you have the right to use.
+
+## Server (Ubuntu)
+Set `DJANGO_DEBUG=0`, a real `DJANGO_SECRET_KEY`, your domain, and Redis. Then:
+
+    python manage.py migrate && python manage.py collectstatic --noinput
+    gunicorn config.wsgi -b 127.0.0.1:8000 --workers 3 --timeout 120
+    celery -A config worker -l info --concurrency 2
+
+Run both as systemd services behind Nginx with HTTPS:
+
+    client_max_body_size 100M;
+    location /static/        { alias /srv/examprep/staticfiles/; }
+    location /media/figures/ { alias /srv/examprep/media/figures/; }   # not the books or papers
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+Back up `db.sqlite3` (use `sqlite3 db.sqlite3 ".backup copy.db"`) and `media/`.
+Add rate limiting on `/login/` and `/signup/` in Nginx before opening to the public.

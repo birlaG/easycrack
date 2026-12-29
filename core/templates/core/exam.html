@@ -1,0 +1,6 @@
+{% extends "core/base.html" %}{% block body %}
+<h1>{{ exam.name }}</h1><p class="mute">Previous year papers</p>
+{% for p in papers %}<a class="card" href="/paper/{{ p.id }}/"><h3>{{ p.title }}</h3>
+<span class="mute">{{ p.year }} · {{ p.total }} questions</span></a>
+{% empty %}<p class="mute">No papers published yet.</p>{% endfor %}
+{% endblock %}

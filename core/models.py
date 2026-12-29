@@ -1,0 +1,142 @@
+from django.conf import settings
+from django.db import models
+
+STATUS = [("pending", "Pending"), ("processing", "Processing"), ("done", "Done"), ("failed", "Failed")]
+
+
+class Exam(models.Model):
+    name = models.CharField(max_length=150, unique=True)
+    slug = models.SlugField(unique=True)
+    description = models.TextField(blank=True)
+    language = models.CharField(max_length=40, default="English",
+                                help_text="Language for explanations, e.g. English, Hindi, Hinglish")
+    active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Material(models.Model):
+    """Study content the AI reads from."""
+    KINDS = [(k, k.title()) for k in ("notes", "book", "article", "notebook", "syllabus")]
+    exam = models.ForeignKey(Exam, null=True, blank=True, on_delete=models.CASCADE,
+                             help_text="Leave empty to share with every exam")
+    kind = models.CharField(max_length=20, choices=KINDS, default="notes")
+    title = models.CharField(max_length=200)
+    file = models.FileField(upload_to="materials/", blank=True,
+                            help_text="PDF, DOCX, TXT, MD, JPG or PNG (photos of notebooks are fine)")
+    pasted_text = models.TextField(blank=True, help_text="Or paste article text here")
+    source_url = models.URLField(blank=True)
+    status = models.CharField(max_length=12, choices=STATUS, default="pending")
+    error = models.TextField(blank=True)
+
+    def __str__(self):
+        return self.title
+
+
+class Chunk(models.Model):
+    material = models.ForeignKey(Material, on_delete=models.CASCADE, related_name="chunks")
+    page = models.PositiveIntegerField(default=1)
+    text = models.TextField()
+
+
+class Paper(models.Model):
+    exam = models.ForeignKey(Exam, on_delete=models.CASCADE, related_name="papers")
+    title = models.CharField(max_length=200)
+    year = models.PositiveIntegerField()
+    file = models.FileField(upload_to="papers/", blank=True, help_text="PDF, image or TXT")
+    answer_key = models.TextField(blank=True, help_text="Official key, e.g.  1-B, 2-D, 3-A")
+    status = models.CharField(max_length=12, choices=STATUS, default="pending")
+    error = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-year", "title"]
+
+    def __str__(self):
+        return f"{self.title} ({self.year})"
+
+
+class Question(models.Model):
+    paper = models.ForeignKey(Paper, on_delete=models.CASCADE, related_name="questions")
+    number = models.PositiveIntegerField()
+    text = models.TextField()
+    image = models.FileField(upload_to="figures/", blank=True,
+                             help_text="Diagram, if the question needs one")
+    options = models.JSONField(default=list, help_text='[{"label": "A", "text": "..."}]')
+    correct = models.CharField(max_length=1, blank=True)
+    official = models.BooleanField(default=False, help_text="Answer came from the official key")
+    review_note = models.TextField(blank=True)
+    topic = models.CharField(max_length=120, blank=True)
+    keywords = models.JSONField(default=list, blank=True)
+    published = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["number"]
+        unique_together = [("paper", "number")]
+
+    def __str__(self):
+        return f"{self.paper} Q{self.number}"
+
+
+class Insight(models.Model):
+    """Everything shown behind 'Show all related'. Generated once, reused by all students."""
+    question = models.OneToOneField(Question, on_delete=models.CASCADE, related_name="insight")
+    data = models.JSONField(default=dict)
+    status = models.CharField(max_length=12, choices=STATUS, default="pending")
+    error = models.TextField(blank=True)
+    checked = models.JSONField(default=list, blank=True, editable=False)  # material ids already merged
+
+
+class Concept(models.Model):
+    key = models.CharField(max_length=200, unique=True)
+    name = models.CharField(max_length=200)
+
+    def __str__(self):
+        return self.name
+
+
+class Tag(models.Model):
+    """Which questions touched which concept: the basis of 'previously asked in'."""
+    ROLES = [("answer", "was the answer"), ("tested", "was tested"), ("option", "appeared as an option")]
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name="tags")
+    concept = models.ForeignKey(Concept, on_delete=models.CASCADE, related_name="tags")
+    role = models.CharField(max_length=10, choices=ROLES)
+
+    class Meta:
+        unique_together = [("question", "concept")]
+
+
+class Attempt(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    chosen = models.CharField(max_length=1)
+    is_correct = models.BooleanField()
+    at = models.DateTimeField(auto_now_add=True)
+
+
+class Addition(models.Model):
+    """Extra material a doubt added to a question's note. Shown to every student when live."""
+    STATES = [("live", "Live"), ("pending", "Waiting for approval"), ("hidden", "Hidden")]
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name="additions")
+    title = models.CharField(max_length=200)
+    blocks = models.JSONField(default=list)
+    material = models.ForeignKey(Material, null=True, blank=True, editable=False, on_delete=models.SET_NULL,
+                                 help_text="Set when it came from new material, empty for a doubt")
+    status = models.CharField(max_length=8, choices=STATES, default="pending")
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["at"]
+
+    def __str__(self):
+        return self.title
+
+
+class Doubt(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    ask = models.TextField()
+    reply = models.TextField(blank=True)
+    reusable = models.BooleanField(default=False)  # may answer the same doubt from others
+    cached = models.BooleanField(default=False)    # answered without calling the AI
+    at = models.DateTimeField(auto_now_add=True)

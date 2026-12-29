@@ -1,0 +1,40 @@
+@font-face{font-family:Kalam;font-weight:400;font-display:swap;src:url(fonts/kalam-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(fonts/kalam-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+@font-face{font-family:Kalam;font-weight:400;font-display:swap;src:url(fonts/kalam-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(fonts/kalam-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:Kalam;font-weight:400;font-display:swap;src:url(fonts/kalam-devanagari-400-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(fonts/kalam-devanagari-700-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+
+.notebook{--line:32px;position:relative;margin:18px 0;padding:24px 18px 32px 46px;color:#1d2b53;
+ font:18px/var(--line) Kalam,cursive;border-radius:6px 14px 14px 6px;box-shadow:0 2px 14px #0000001f;
+ background:linear-gradient(90deg,transparent 34px,#e9909099 34px,#e9909099 36px,transparent 36px),
+  repeating-linear-gradient(#fffdf6 0,#fffdf6 31px,#cfdcec 31px,#cfdcec 32px);overflow-wrap:anywhere}
+.notebook p,.notebook ul,.notebook ol,.notebook h2,.notebook h3,.notebook h4{margin:0 0 var(--line);line-height:var(--line)}
+.notebook ul,.notebook ol{padding-left:22px}
+.notebook ul li::marker{content:"➜  ";color:#b3372f}
+.notebook .title{font-size:28px;text-align:center;color:#a5281f;text-decoration:underline wavy #e0a13a;text-underline-offset:7px}
+.notebook h3{font-size:22px;color:#14539a;text-decoration:underline double #14539a66;text-underline-offset:6px}
+.notebook h4{font-size:19px;color:#6a2a86}
+.notebook mark{background:linear-gradient(transparent 12%,#ffe66dcc 12%,#ffe66dcc 88%,transparent 88%);color:inherit;padding:0 3px;border-radius:4px}
+.notebook .option{border-left:3px dashed #b9c3d6;padding-left:12px;margin-bottom:var(--line)}
+.notebook .option.right{border-left:4px solid #1b7f4b}.notebook .right h4{color:#1b7f4b}
+.sticky{background:#fff2a8;padding:12px 16px;margin:0 0 var(--line);box-shadow:2px 3px 8px #0000002b;transform:rotate(-.6deg)}
+.sticky.pink{background:#ffdbe6;transform:rotate(.6deg)}.sticky.blue{background:#d8ecff;transform:none}
+.sticky ul{margin:0!important}
+.scroll{overflow-x:auto;margin-bottom:var(--line)}
+.notebook table{border-collapse:collapse;width:100%;background:#fffefaee;font-size:16px;line-height:24px}
+.notebook caption{font-weight:700;color:#6a2a86}
+.notebook th,.notebook td{border:2px solid #3b4a75;padding:6px 9px;vertical-align:top;text-align:left;overflow-wrap:normal}
+.notebook th{background:#dfeaff}
+.notebook ol.flow{list-style:none;padding:0;text-align:center}
+.flow li{display:table;margin:0 auto;border:2px solid #3b4a75;border-radius:14px 9px 16px 8px;padding:2px 16px;background:#fff}
+.flow li+li{margin-top:28px;position:relative}.flow li+li::before{content:"↓";position:absolute;top:-29px;left:calc(50% - 6px)}
+.traps li{color:#9b2c22}
+.tape{display:inline-block;background:#f4d58dcc;padding:0 14px;transform:rotate(-1.5deg);font-size:15px;color:#5b4300}
+.added{border:2px dashed #1b7f4b;border-radius:10px;padding:14px;margin-bottom:var(--line);background:#f4fff6}
+.practice{margin-bottom:var(--line)}.practice ol,.practice p{margin-bottom:4px}
+.notebook .src{font:12px/1.6 system-ui,sans-serif;margin:0 0 var(--line)}
+.notebook .badge{font:12px/1.5 system-ui,sans-serif}
+@media(max-width:500px){.notebook{margin-left:-10px;margin-right:-10px;padding-right:12px}}
+@media print{header,.noprint,summary{display:none!important}body{background:#fff}.notebook{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ details::details-content{content-visibility:visible;display:block}.sticky,tr,.practice{break-inside:avoid}}
