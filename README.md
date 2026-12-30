@@ -38,10 +38,11 @@ if it fails or hits its limit, the next one is tried.
 | Order | Model | Key in `.env` | Cost |
 |---|---|---|---|
 | 1 | Claude Fable 5.2, then Opus 5.6 | `ANTHROPIC_API_KEY` | paid |
-| 2 | Gemini 4 Hydrogen, 3.8 Flash, 3.5 Flash-Lite | `GEMINI_API_KEY` (Google AI Studio) | free tier |
-| 3 | gpt-oss 120B | `GROQ_API_KEY` | free tier |
-| 4 | Any free model | `OPENROUTER_API_KEY` | free tier |
-| 5 | Your own (Ollama) | `LOCAL_AI_URL` and `LOCAL_AI_MODEL` | your server |
+| 2 | Claude through Puter | `PUTER_AUTH_TOKEN` (puter.com dashboard) | monthly free allowance |
+| 3 | Gemini 4 Hydrogen, 3.8 Flash, 3.5 Flash-Lite | `GEMINI_API_KEY` (Google AI Studio) | free tier |
+| 4 | gpt-oss 120B | `GROQ_API_KEY` | free tier |
+| 5 | Any free model | `OPENROUTER_API_KEY` | free tier |
+| 6 | Your own (Ollama) | `LOCAL_AI_URL` and `LOCAL_AI_MODEL` | your server |
 
 After adding keys run `python manage.py check_ai`; it shows which models work.
 
@@ -49,7 +50,7 @@ After adding keys run `python manage.py check_ai`; it shows which models work.
   ones carefully, and **Regenerate** them later with a better model if you want.
 - Only Claude's confident doubt answers join the shared note by themselves; others wait in
   **Additions** for your approval (`AI_TRUSTED` changes this).
-- Groq and local models read text only here, so scanned pages and photos go to the others.
+- Puter, Groq and local models read text only here, so scanned pages and photos go to the others.
 - Free limits can run out in the middle of a paper. Later, filter Questions by AI status `failed`
   and regenerate.
 - Free tiers may use what you send to improve their products (Google's does). Send nothing private.

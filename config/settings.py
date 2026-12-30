@@ -74,6 +74,7 @@ if not DEBUG:
 # Best first. A model without its key in .env is skipped; if one fails, the next is tried.
 AI_CHAIN = [e.strip() for e in os.environ.get("AI_CHAIN", ",".join([
     "claude:claude-fable-5-2", "claude:claude-opus-5-6",
+    "puter:claude-fable-5-2", "puter:claude-opus-5-6",
     "gemini:gemini-4-hydrogen", "gemini:gemini-3.8-flash", "gemini:gemini-3.5-flash-lite",
     "groq:openai/gpt-oss-120b", "openrouter:openrouter/free",
     "local:" + os.environ.get("LOCAL_AI_MODEL", ""),

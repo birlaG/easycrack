@@ -20,6 +20,7 @@ log = logging.getLogger(__name__)
 
 # OpenAI-compatible services: (base URL, API key variable, can look at images)
 OPENAI_STYLE = {
+    "puter": ("https://api.puter.com/puterai/openai/v1", "PUTER_AUTH_TOKEN", False),
     "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY", False),
     "openrouter": ("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", True),
     "local": ("", "", False),  # base URL from LOCAL_AI_URL (e.g. Ollama)
@@ -137,6 +138,8 @@ def _openai_style(provider, model, system, content, max_tokens, effort, schema):
             "name": "reply", "strict": True, "schema": schema}}
     if system:
         body["messages"].insert(0, {"role": "system", "content": system})
+    if provider == "puter":
+        body["max_tokens"] = min(max_tokens, 32000)
     headers = {"Authorization": f"Bearer {os.environ[key]}"} if key else {}
     r = _post(f"{base}/chat/completions", body, headers)
     choice = r["choices"][0]
@@ -196,7 +199,7 @@ def _run(system, content, max_tokens, effort, schema=None):
                 raise RuntimeError("empty reply")
             return text
         except Exception as e:  # any failure: try the next model
-            if 429 in (getattr(e, "code", None), getattr(e, "status_code", None)):
+            if {402, 429} & {getattr(e, "code", None), getattr(e, "status_code", None)}:
                 _resting[entry] = time.time() + 120
             failures.append(f"{entry}: {str(e)[:150]}")
             log.warning("AI model failed, trying the next. %s", failures[-1])

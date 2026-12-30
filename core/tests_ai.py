@@ -23,7 +23,7 @@ def openai_reply(text):
 
 
 def keys(**values):
-    empty = dict.fromkeys(["ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY",
+    empty = dict.fromkeys(["ANTHROPIC_API_KEY", "PUTER_AUTH_TOKEN", "GEMINI_API_KEY", "GROQ_API_KEY",
                            "OPENROUTER_API_KEY", "LOCAL_AI_URL"], "")
     return mock.patch.dict(os.environ, {**empty, **values})
 
@@ -89,3 +89,12 @@ class ChainTests(SimpleTestCase):
             llm.ask_text("s", [llm.file_block(b"x", "image/png")])
         part = post.call_args.args[1]["contents"][0]["parts"][0]
         self.assertEqual(base64.b64decode(part["inlineData"]["data"]), b"x")
+
+    @override_settings(AI_CHAIN=["puter:claude-fable-5-2", "gemini:free"])
+    def test_puter_allowance_used_up_moves_on(self):
+        empty = urllib.error.HTTPError("u", 402, "insufficient_funds", {}, None)
+        with keys(PUTER_AUTH_TOKEN="p", GEMINI_API_KEY="g"), \
+                mock.patch.object(llm, "_post", side_effect=[empty, gemini_reply("ok")]) as post:
+            self.assertEqual(llm.ask_text("s", ASK), "ok")
+        self.assertIn("api.puter.com", post.call_args_list[0].args[0])
+        self.assertIn("puter:claude-fable-5-2", llm._resting)
