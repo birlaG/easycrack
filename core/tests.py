@@ -194,7 +194,7 @@ class FlowTests(TestCase):
         User.objects.create_superuser("boss", "b@x.in", "x-very-long-pass-1")
         self.client.login(username="boss", password="x-very-long-pass-1")
         data = {"name": "Second Exam", "slug": "second", "language": "Hindi", "active": "on",
-                "copy_from": self.exam.pk}
+                "copy_from": self.exam.pk, "price": 0, "free_questions": 5}
         with mock.patch("core.services.llm.ask_json") as ai:
             self.assertEqual(self.client.post("/admin/core/exam/add/", data).status_code, 302)
         ai.assert_not_called()  # sharing never rewrites notes

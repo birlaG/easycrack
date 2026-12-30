@@ -1,7 +1,10 @@
 {% extends "core/base.html" %}{% block body %}
-<h1>{{ exam.name }}</h1><p class="mute">Previous year papers</p>
+{% csrf_token %}<h1>{{ exam.name }}</h1><p class="mute">Previous year papers</p>
+{% if locked %}{% if user.is_authenticated %}<p class="msg">Free questions left: {{ left }} of {{ exam.free_questions }}</p>{% endif %}{% include "core/_unlock.html" %}
+{% elif owned %}<p class="msg">✔ Unlocked for your account</p>{% endif %}
 {% for p in papers %}<a class="card exam" href="/paper/{{ p.id }}/"><h3>{{ p.title }}</h3>
 <span class="mute">{{ p.year }} · {{ p.total }} questions{% if user.is_authenticated %} · {{ p.done }} solved{% endif %}</span>
 {% if user.is_authenticated %}<span class="bar"><i style="width:{{ p.pct }}%"></i></span>{% endif %}</a>
+{% if user.is_authenticated %}<p><a class="btn ghost" href="/paper/{{ p.id }}/mock/">⏱ Mock test{% if locked %} 🔒{% endif %}</a></p>{% endif %}
 {% empty %}<p class="mute">No papers published yet.</p>{% endfor %}
 {% endblock %}

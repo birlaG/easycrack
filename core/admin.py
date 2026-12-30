@@ -3,7 +3,7 @@ from django.contrib import admin
 from django.contrib.admin.widgets import FilteredSelectMultiple
 from django.db import transaction
 from django.utils.html import format_html
-from .models import Addition, Exam, Material, Paper, Question, Insight, Concept
+from .models import Addition, Concept, Exam, Insight, Material, Order, Paper, Question
 from .tasks import process_material, process_paper, build_insight, extend_note
 
 
@@ -24,7 +24,7 @@ class ExamForm(forms.ModelForm):
 
     class Meta:
         model = Exam
-        fields = ["name", "slug", "description", "language", "active"]
+        fields = ["name", "slug", "description", "language", "active", "price", "free_questions"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -36,12 +36,13 @@ class ExamForm(forms.ModelForm):
 @admin.register(Exam)
 class ExamAdmin(admin.ModelAdmin):
     form = ExamForm
-    list_display = ["name", "language", "active", "paper_count"]
+    list_display = ["name", "language", "active", "price", "free_questions", "paper_count"]
     prepopulated_fields = {"slug": ["name"]}
     search_fields = ["name"]
 
     def get_fields(self, request, obj=None):
-        return ["name", "slug", "description", "language", "active", "papers", "copy_from", "materials"]
+        return ["name", "slug", "description", "language", "active", "price", "free_questions",
+                "papers", "copy_from", "materials"]
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
@@ -202,6 +203,25 @@ class AdditionAdmin(admin.ModelAdmin):
     list_display = ["title", "question", "status", "model", "at"]
     list_editable = ["status"]
     list_filter = ["status", "question__paper"]
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    """A record of money. Only the access switch can change."""
+    list_display = ["user", "exam", "rupees", "created", "paid_at", "payment_id", "revoked"]
+    list_filter = ["exam", "revoked"]
+    search_fields = ["user__username", "razorpay_order_id", "payment_id"]
+    readonly_fields = ["user", "exam", "amount", "razorpay_order_id", "payment_id", "paid_at"]
+
+    @admin.display(description="₹")
+    def rupees(self, o):
+        return o.amount // 100
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 admin.site.register(Concept, search_fields=["name"])

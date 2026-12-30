@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}{% block body %}
+{% csrf_token %}<h1>Mock test</h1><p class="mute">{{ paper }} · {{ total }} questions</p>
+{% if allowed %}<form method="post" class="card">{% csrf_token %}
+ <p><label>Minutes<input type="number" name="minutes" min="1" max="300" value="{{ total }}"></label></p>
+ <p><label>Negative marking<br><select name="negative"><option value="0">None</option><option value="0.25">¼ mark per wrong answer</option><option value="0.33">⅓ mark per wrong answer</option></select></label></p>
+ <p class="mute">Answers are shown only after you submit. The clock keeps running if you close the page.</p>
+ <button>Start test</button></form>
+{% else %}<p>Mock tests open after you unlock this exam.</p>
+{% for exam in paper.exams.all %}{% if exam.active and exam.price %}{% include "core/_unlock.html" %}{% endif %}{% endfor %}{% endif %}
+{% endblock %}

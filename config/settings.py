@@ -33,6 +33,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "core.device.OneDevice",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 ROOT_URLCONF = "config.urls"
@@ -79,6 +80,10 @@ AI_CHAIN = [e.strip() for e in os.environ.get("AI_CHAIN", ",".join([
     "groq:openai/gpt-oss-120b", "openrouter:openrouter/free",
     "local:" + os.environ.get("LOCAL_AI_MODEL", ""),
 ])).split(",") if e.strip()]
+# Razorpay: leave empty to keep everything free.
+RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "")
+RAZORPAY_WEBHOOK_SECRET = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "")
 # Only these providers may add to a shared note without an admin approving it.
 AI_TRUSTED = [p.strip() for p in os.environ.get("AI_TRUSTED", "claude").split(",") if p.strip()]
 DOUBTS_PER_DAY = int(os.environ.get("DOUBTS_PER_DAY", "10"))

@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}{% block body %}
+<p class="clock">⏱ <b id="clock"></b> · <span id="count">{{ test.answers|length }}</span>/{{ questions|length }} answered · <span id="state"></span></p>
+<h1>{{ test.paper }}</h1>
+{% for q in questions %}<fieldset class="card" data-q="{{ q.pk }}"><p class="pre"><b>{{ forloop.counter }}.</b> {{ q.text }}</p>
+ {% if q.image %}<img src="{{ q.image.url }}" alt="Question figure" style="max-width:100%">{% endif %}
+ {% for o in q.options %}<label class="pick"><input type="radio" name="q{{ q.pk }}" value="{{ o.label }}"{% if o.label == q.chosen %} checked{% endif %}> {{ o.label }}. {{ o.text }}</label>{% endfor %}
+ <button type="button" class="ghost clear">Clear answer</button></fieldset>{% endfor %}
+<form method="post" action="/mock/{{ test.pk }}/submit/" id="submit">{% csrf_token %}<button>Submit test</button></form>
+<script>
+const end = Date.now() + {{ left }} * 1000, form = document.querySelector("#submit");
+const token = form.querySelector("input").value;
+let queue = Promise.resolve();
+function save(q, choice) {
+  queue = queue.then(async () => {
+    try {
+      const r = await fetch("/mock/{{ test.pk }}/save/", {method: "POST", headers: {"X-CSRFToken": token},
+        body: new URLSearchParams({q, choice})});
+      const d = await r.json();
+      if (d.error) throw new Error(d.error);
+      document.querySelector("#count").textContent = d.answered;
+      document.querySelector("#state").textContent = "saved";
+    } catch (e) { document.querySelector("#state").textContent = "NOT SAVED: tap the answer again"; }
+  });
+}
+document.querySelectorAll("fieldset").forEach(f => {
+  f.onchange = e => save(f.dataset.q, e.target.value);
+  f.querySelector(".clear").onclick = () => { f.querySelectorAll("input").forEach(i => i.checked = false); save(f.dataset.q, ""); };
+});
+form.onsubmit = e => {
+  e.preventDefault();
+  if (Date.now() < end && !confirm("Submit the test now?")) return;
+  queue.then(() => form.submit());
+};
+function tick() {
+  const s = Math.max(Math.ceil((end - Date.now()) / 1000), 0);
+  document.querySelector("#clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  if (!s) { clearInterval(timer); queue.then(() => form.submit()); }
+}
+const timer = setInterval(tick, 1000); tick();
+</script>
+{% endblock %}

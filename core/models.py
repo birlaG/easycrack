@@ -1,4 +1,5 @@
 from django.conf import settings
+from datetime import timedelta
 from django.db import models
 
 STATUS = [("pending", "Pending"), ("processing", "Processing"), ("done", "Done"), ("failed", "Failed")]
@@ -11,6 +12,9 @@ class Exam(models.Model):
     language = models.CharField(max_length=40, default="English",
                                 help_text="Language for explanations, e.g. English, Hindi, Hinglish")
     active = models.BooleanField(default=True)
+    price = models.PositiveIntegerField("Price in ₹ (one time)", default=0, help_text="0 = the whole exam is free")
+    free_questions = models.PositiveIntegerField("Free questions", default=5,
+                                                 help_text="How many questions a student can try before paying")
 
     def __str__(self):
         return self.name
@@ -154,3 +158,72 @@ class Doubt(models.Model):
     reusable = models.BooleanField(default=False)  # may answer the same doubt from others
     cached = models.BooleanField(default=False)    # answered without calling the AI
     at = models.DateTimeField(auto_now_add=True)
+
+
+class Order(models.Model):
+    """One-time payment that unlocks one exam for good."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orders")
+    exam = models.ForeignKey(Exam, on_delete=models.PROTECT, related_name="orders")
+    amount = models.PositiveIntegerField("Amount in paise")
+    razorpay_order_id = models.CharField(max_length=60, unique=True)
+    payment_id = models.CharField(max_length=60, blank=True)
+    created = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    revoked = models.BooleanField(default=False, help_text="Refunded or cancelled: access removed")
+
+    class Meta:
+        ordering = ["-created"]
+
+    def __str__(self):
+        return f"{self.user} {self.exam} {self.razorpay_order_id}"
+
+
+class FreeUse(models.Model):
+    """A free question a student has used up. It stays open to them afterwards."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    exam = models.ForeignKey(Exam, on_delete=models.CASCADE)
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = [("user", "exam", "question")]
+
+
+class Device(models.Model):
+    """The one login currently allowed for an account."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    token = models.CharField(max_length=64)
+    since = models.DateTimeField(auto_now=True)
+
+
+class Bookmark(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [("user", "question")]
+        ordering = ["-at"]
+
+
+class MockTest(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    paper = models.ForeignKey(Paper, on_delete=models.CASCADE)
+    question_ids = models.JSONField(default=list)
+    answers = models.JSONField(default=dict)  # {question id: "A"}
+    minutes = models.PositiveIntegerField()
+    negative = models.FloatField(default=0)  # marks cut per wrong answer
+    started = models.DateTimeField(auto_now_add=True)
+    finished = models.DateTimeField(null=True, blank=True)
+    correct = models.PositiveIntegerField(default=0)
+    wrong = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-started"]
+
+    @property
+    def deadline(self):
+        return self.started + timedelta(minutes=self.minutes)
+
+    @property
+    def score(self):
+        return round(self.correct - self.wrong * self.negative, 2)

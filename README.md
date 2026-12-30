@@ -31,6 +31,27 @@ Without Redis the admin page waits until processing finishes.
 
 4. Open port 8000 from the **Ports** tab (add `/admin/` for the admin). Keep the port private.
 
+## Selling exams (Razorpay)
+- Each exam has its own **Price** and **Free questions** (default 5), set in Admin > Exams.
+  Price 0 means the whole exam is free.
+- A student answers that many questions free, then pays **once** for that exam. No renewal.
+- A paper shared with a free exam, or with an exam the student bought, is open to them.
+- Mock tests need the whole exam unlocked.
+- Put `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in `.env` (start with `rzp_test_` keys). Without
+  them everything is free.
+- On the live server add a webhook in the Razorpay dashboard: `https://your-domain/razorpay/webhook/`,
+  event `order.paid`, and put its secret in `RAZORPAY_WEBHOOK_SECRET`.
+- Payments are listed in Admin > Orders. After a refund tick **Revoked** there.
+- Razorpay asks for terms, privacy, refund and contact pages before going live; they are not included.
+
+## One device per account
+Logging in on a second device signs out the first. Staff accounts are exempt. It limits password
+sharing but does not stop people taking turns.
+
+## Practice and phones
+Timed mock tests (optional negative marking), saved questions, a progress page, and swipe between
+questions. On a phone use the browser's **Add to Home screen** to install it (needs HTTPS).
+
 ## AI models
 Add any of these keys to `.env`. Each request goes to the first model in this order that has a key;
 if it fails or hits its limit, the next one is tried.

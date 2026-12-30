@@ -3,7 +3,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth
 from django.urls import path
-from core import views
+from core import pay, practice, pwa, views
 
 admin.site.site_header = "EasyCrack — Admin"
 
@@ -21,4 +21,14 @@ urlpatterns = [
     path("q/<int:qid>/note/", views.note, name="note"),
     path("q/<int:qid>/ask/", views.ask, name="ask"),
     path("revise/", views.revise, name="revise"),
+    path("q/<int:qid>/bookmark/", practice.bookmark, name="bookmark"),
+    path("paper/<int:paper_id>/mock/", practice.mock_start, name="mock_start"),
+    path("mock/<int:test_id>/", practice.mock, name="mock"),
+    path("mock/<int:test_id>/save/", practice.mock_save, name="mock_save"),
+    path("mock/<int:test_id>/submit/", practice.mock_submit, name="mock_submit"),
+    path("exam/<slug:slug>/buy/", pay.buy, name="buy"),
+    path("paid/", pay.paid, name="paid"),
+    path("razorpay/webhook/", pay.webhook, name="webhook"),
+    path("sw.js", pwa.service_worker),
+    path("manifest.webmanifest", pwa.manifest),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

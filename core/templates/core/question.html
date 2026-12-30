@@ -1,6 +1,8 @@
 {% extends "core/base.html" %}{% block body %}
 <p class="mute"><a href="/exam/{{ exam.slug }}/">{{ exam.name }}</a> · {{ q.paper }} · Question {{ position }} of {{ total }}</p>
-<div class="card">
+{% if free is not None %}<p class="msg">Free questions left: <span id="free">{{ free }}</span></p>{% endif %}
+<div class="card" id="qcard">
+ <button class="ghost" id="save" aria-pressed="{{ saved|yesno:'true,false' }}" style="float:right">{% if saved %}★ Saved{% else %}☆ Save{% endif %}</button>
  <p class="pre"><b>Q{{ q.number }}.</b> {{ q.text }}</p>
  {% if q.image %}<img src="{{ q.image.url }}" alt="Question figure" style="max-width:100%">{% endif %}
  {% for o in q.options %}<button class="opt" data-label="{{ o.label }}">{{ o.label }}. {{ o.text }}</button>{% endfor %}
@@ -24,6 +26,21 @@ async function post(url, data) {
   const r = await fetch(url, {method: "POST", headers: {"X-CSRFToken": token}, body: new URLSearchParams(data)});
   return r.json().catch(() => ({error: "Something went wrong. Reload and try again."}));
 }
+$("#save").onclick = async () => {
+  const d = await post(base + "bookmark/", {});
+  if (!d.error) $("#save").textContent = d.saved ? "★ Saved" : "☆ Save";
+};
+// Swipe on the question to move between questions.
+let x0 = null, y0 = 0;
+$("#qcard").addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true});
+$("#qcard").addEventListener("touchend", e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+  if (Math.abs(dx) > 80 && Math.abs(dy) < 50) {
+    const to = dx < 0 ? "{% if next %}/q/{{ next }}/{% endif %}" : "{% if prev %}/q/{{ prev }}/{% endif %}";
+    if (to) location.href = to;
+  }
+});
 document.querySelectorAll(".opt").forEach(b => b.onclick = async () => {
   const d = await post(base + "answer/", {chosen: b.dataset.label});
   if (d.error) return $("#result").textContent = d.error;
@@ -36,6 +53,7 @@ document.querySelectorAll(".opt").forEach(b => b.onclick = async () => {
     + (d.official ? " (official key)" : " (not from an official key)")
     + (d.doubt ? " Please verify: " + d.doubt + "." : "");
   $("#more").hidden = false;
+  if (d.left !== null && $("#free")) $("#free").textContent = d.left;
   const cell = $(".grid .now"); cell.classList.remove("good", "bad"); cell.classList.add(d.ok ? "good" : "bad");
 });
 $("#more").onclick = async () => {

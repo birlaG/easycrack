@@ -1,0 +1,6 @@
+<div class="card unlock">
+ <h3>Unlock {{ exam.name }} — ₹{{ exam.price }}</h3>
+ <p class="mute">Pay once. All its papers, full notes, doubts and mock tests stay open for your account.</p>
+ {% if user.is_authenticated %}<button class="buy" data-url="/exam/{{ exam.slug }}/buy/">Pay ₹{{ exam.price }}</button>
+ <p class="payinfo" role="status"></p>{% else %}<a class="btn" href="/login/?next=/exam/{{ exam.slug }}/">Log in to unlock</a>{% endif %}
+</div>

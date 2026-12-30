@@ -1,9 +1,17 @@
 {% extends "core/base.html" %}{% block body %}
-<h1>Revise</h1>
+<h1>Your progress</h1>
+<div class="stats"><div class="card"><b>{{ solved }}</b>solved</div><div class="card"><b>{{ accuracy }}%</b>accuracy</div><div class="card"><b>{{ streak }}</b>day streak</div></div>
+<div class="card"><h3>Last 7 days</h3><div class="week">{% for day, n, pct in week %}<div><span>{{ n }}</span><i style="height:{{ pct }}px"></i>{{ day|date:"D" }}</div>{% endfor %}</div></div>
 <h2>Accuracy by topic (weakest first)</h2>
-{% for name, right, total, pct in topics %}<div class="card">{{ name }}: {{ right }} of {{ total }} ({{ pct }}%)</div>
+{% for name, right, total, pct in topics %}<div class="card">{{ name }}: {{ right }} of {{ total }} ({{ pct }}%)<span class="bar"><i style="width:{{ pct }}%"></i></span></div>
 {% empty %}<p class="mute">Solve some questions first.</p>{% endfor %}
 <h2>Questions to try again</h2>
 {% for q in wrong %}<a class="card" href="/q/{{ q.id }}/">{{ q.text|truncatechars:120 }}<br><span class="mute">{{ q.paper }}</span></a>
 {% empty %}<p class="mute">Nothing pending.</p>{% endfor %}
+<h2>Saved questions</h2>
+{% for q in marks %}<a class="card" href="/q/{{ q.id }}/">★ {{ q.text|truncatechars:120 }}<br><span class="mute">{{ q.paper }}</span></a>
+{% empty %}<p class="mute">Tap ☆ Save on a question to keep it here.</p>{% endfor %}
+<h2>Mock tests</h2>
+{% for t in mocks %}<a class="card" href="/mock/{{ t.pk }}/">{{ t.paper }}<br><span class="mute">{{ t.started|date:"d M, H:i" }} · {% if t.finished %}score {{ t.score }} of {{ t.question_ids|length }}{% else %}in progress{% endif %}</span></a>
+{% empty %}<p class="mute">No mock tests yet.</p>{% endfor %}
 {% endblock %}

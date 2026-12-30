@@ -1,4 +1,4 @@
-{% load note %}{% if missing %}<div class="card mute">The note is not ready for this question yet.</div>{% else %}
+{% load note %}{% if locked %}{% include "core/_unlock.html" %}{% elif missing %}<div class="card mute">The note is not ready for this question yet.</div>{% else %}
 <article class="notebook">
 <h2 class="title">{{ d.title }}</h2>
 {% if asked %}<p><span class="tape">asked before</span><br>{% include "core/_history.html" with history=asked %}</p>{% endif %}

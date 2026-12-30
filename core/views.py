@@ -9,8 +9,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from .models import Addition, Attempt, Doubt, Exam, Paper, Question
-from .services import insight as insights, llm
+from .models import Addition, Attempt, Bookmark, Doubt, Exam, MockTest, Paper, Question
+from .services import billing, insight as insights, llm
 
 
 
@@ -52,7 +52,12 @@ def exam(request, slug):
         done[paper_id] += 1
     for p in papers:
         p.done, p.pct = done[p.pk], round(100 * done[p.pk] / p.total)
-    return render(request, "core/exam.html", {"exam": e, "papers": papers})
+    user = request.user
+    owned = user.is_authenticated and billing.owns(user, e)
+    locked = billing.payments_on() and bool(e.price) and not owned and not user.is_staff
+    return render(request, "core/exam.html", {
+        "exam": e, "papers": papers, "owned": owned, "locked": locked,
+        "left": billing.free_left(user, e) if locked and user.is_authenticated else e.free_questions})
 
 
 @login_required
@@ -72,17 +77,26 @@ def _attempted(user, q):
     return Attempt.objects.filter(user=user, question=q).exists()
 
 
+def _exam(request, q):
+    """The exam the student came from, for breadcrumbs and free-question counting."""
+    exams = q.paper.exams.filter(active=True)
+    return exams.filter(slug=request.session.get("exam", "")).first() or exams.order_by("pk").first()
+
+
 @login_required
 def question(request, qid):
     q = _get(qid)
     ids = list(live().filter(paper=q.paper).values_list("id", "number"))
     i = [pk for pk, _ in ids].index(q.id)
-    exams = q.paper.exams.filter(active=True)
-    current = exams.filter(slug=request.session.get("exam", "")).first() or exams.first()
+    current = _exam(request, q)
+    if not billing.may_see(request.user, q, current):
+        return render(request, "core/locked.html", {"exam": current, "q": q})
     solved = _solved(request.user, question__paper=q.paper)
     grid = [(pk, number, {True: "good", False: "bad"}.get(solved.get(pk), "")) for pk, number in ids]
     return render(request, "core/question.html", {
         "q": q, "exam": current, "grid": grid, "position": i + 1, "total": len(ids),
+        "free": None if billing.full_access(request.user, q.paper) else billing.free_left(request.user, current),
+        "saved": Bookmark.objects.filter(user=request.user, question=q).exists(),
         "prev": ids[i - 1][0] if i else None, "next": ids[i + 1][0] if i + 1 < len(ids) else None})
 
 
@@ -93,10 +107,14 @@ def answer(request, qid):
     chosen = request.POST.get("chosen", "")
     if chosen not in [o["label"] for o in q.options]:
         return JsonResponse({"error": "Choose an option"}, status=400)
+    if not billing.use(request.user, q, _exam(request, q)):
+        return JsonResponse({"error": "Your free questions for this exam are finished. Reload to unlock it."}, status=402)
     ok = chosen == q.correct
     Attempt.objects.create(user=request.user, question=q, chosen=chosen, is_correct=ok)
     doubt = q.review_note.removeprefix("Doubtful: ") if q.review_note.startswith("Doubtful: ") else ""
-    return JsonResponse({"correct": q.correct, "ok": ok, "official": q.official, "doubt": doubt})
+    return JsonResponse({"correct": q.correct, "ok": ok, "official": q.official, "doubt": doubt,
+                         "left": None if billing.full_access(request.user, q.paper)
+                         else billing.free_left(request.user, _exam(request, q))})
 
 
 def _note_context(request, qid):
@@ -107,6 +125,8 @@ def _note_context(request, qid):
     row = getattr(q, "insight", None)
     if not (staff or _attempted(request.user, q)) or not row or row.status != "done":
         return {"q": q, "missing": True}
+    if not billing.may_read(request.user, q):
+        return {"q": q, "locked": True, "exam": _exam(request, q)}
     d = row.data
     past = insights.history(q, d)
     for item in d["options"] + d["sections"]:
@@ -128,7 +148,12 @@ def related(request, qid):
 
 @login_required
 def note(request, qid):
-    return render(request, "core/note.html", _note_context(request, qid))
+    context = _note_context(request, qid)
+    q = context["q"]
+    exam = _exam(request, q)
+    if exam and not billing.may_see(request.user, q, exam):  # do not show a locked question's text
+        return render(request, "core/locked.html", {"exam": exam, "q": q})
+    return render(request, "core/note.html", context)
 
 
 @login_required
@@ -139,6 +164,8 @@ def ask(request, qid):
     row = getattr(q, "insight", None)
     if not text or not _attempted(request.user, q) or not row or row.status != "done":
         return JsonResponse({"error": "Answer the question and open the note first."}, status=400)
+    if not billing.may_read(request.user, q):
+        return JsonResponse({"error": "Unlock this exam to ask doubts here."}, status=402)
     # Same doubt already answered for this question: reuse it, no AI cost.
     for old in Doubt.objects.filter(question=q, reusable=True):
         if insights.concept_key(old.ask) == insights.concept_key(text):
@@ -175,15 +202,30 @@ def ask(request, qid):
 
 @login_required
 def revise(request):
-    """Questions whose latest attempt was wrong, plus accuracy by topic."""
-    latest = {}
+    """Progress report: activity, accuracy by topic, mistakes, bookmarks and mock tests."""
+    latest, days = {}, {}
+    today = timezone.localdate()
     for a in Attempt.objects.filter(user=request.user).select_related("question__paper").order_by("at"):
         latest[a.question_id] = a
+        day = timezone.localdate(a.at)
+        days[day] = days.get(day, 0) + 1
     topics = {}
     for a in latest.values():
         t = topics.setdefault(a.question.topic or "General", [0, 0])
         t[0] += a.is_correct
         t[1] += 1
     rows = sorted(((n, r, t, round(100 * r / t)) for n, (r, t) in topics.items()), key=lambda x: x[3])
-    wrong = [a.question for a in latest.values() if not a.is_correct and a.question.published]
-    return render(request, "core/revise.html", {"wrong": wrong, "topics": rows})
+    week = [(today - timedelta(days=i), days.get(today - timedelta(days=i), 0)) for i in range(6, -1, -1)]
+    top = max(n for _, n in week) or 1
+    streak, day = 0, today if today in days else today - timedelta(days=1)
+    while day in days:
+        streak, day = streak + 1, day - timedelta(days=1)
+    visible = set(live().values_list("pk", flat=True))
+    return render(request, "core/revise.html", {
+        "topics": rows, "solved": len(latest),
+        "accuracy": round(100 * sum(a.is_correct for a in latest.values()) / len(latest)) if latest else 0,
+        "streak": streak, "week": [(d, n, round(100 * n / top)) for d, n in week],
+        "wrong": [a.question for a in latest.values() if not a.is_correct and a.question_id in visible],
+        "marks": [b.question for b in Bookmark.objects.filter(user=request.user, question__in=visible)
+                  .select_related("question__paper")],
+        "mocks": MockTest.objects.filter(user=request.user).select_related("paper")[:10]})

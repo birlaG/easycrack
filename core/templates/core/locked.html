@@ -1,0 +1,4 @@
+{% extends "core/base.html" %}{% block body %}
+{% csrf_token %}<p class="mute"><a href="/exam/{{ exam.slug }}/">← {{ exam.name }}</a></p>
+<h1>Free questions finished</h1><p>You have used your {{ exam.free_questions }} free questions in this exam. Questions you already solved stay open.</p>
+{% include "core/_unlock.html" %}{% endblock %}

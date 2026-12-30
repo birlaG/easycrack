@@ -1,0 +1,8 @@
+{% extends "core/base.html" %}{% block body %}
+<h1>Result</h1><p class="mute">{{ test.paper }}</p>
+<div class="stats"><div class="card"><b>{{ test.score }}</b>score of {{ rows|length }}</div><div class="card"><b>{{ test.correct }}</b>correct</div>
+<div class="card"><b>{{ test.wrong }}</b>wrong</div><div class="card"><b>{{ skipped }}</b>skipped</div></div>
+<p class="mute">Open any question for its full note.</p>
+{% for n, q, chosen in rows %}<a class="card {% if chosen == q.correct %}right{% elif chosen %}miss{% endif %}" href="/q/{{ q.pk }}/">
+ {{ n }}. {{ q.text|truncatechars:110 }}<br><span class="mute">Your answer: {{ chosen|default:"—" }} · Correct: {{ q.correct }}{% if not q.official %} (not from an official key){% endif %}</span></a>{% endfor %}
+{% endblock %}
