@@ -20,7 +20,7 @@ class Command(BaseCommand):
     def handle(self, *args, **kw):
         exam, _ = Exam.objects.get_or_create(slug="bihar-adae", defaults={
             "name": "Bihar ADAE (Agricultural Engineering)",
-            "description": "Demo paper. Answers are not from an official key."})
+            "description": "Demo paper. Answers are not from an official key.", "price": 199})
         title = "Paper II, Series A (25/AGS/M-2023-06)"
         if Paper.objects.filter(title=title).exists():
             self.sample_topics(exam)

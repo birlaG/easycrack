@@ -45,6 +45,7 @@ TEMPLATES = [{
         "django.template.context_processors.request",
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
+        "core.context.shop",
     ]},
 }]
 # SQLite (with FTS5 full-text search) is used on purpose: no extra server to run.
@@ -85,6 +86,12 @@ AI_CHAIN = [e.strip() for e in os.environ.get("AI_CHAIN", ",".join([
 RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "")
 RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "")
 RAZORPAY_WEBHOOK_SECRET = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "")
+# With no Razorpay keys, "test payments" unlock exams without money so the flow can be tried.
+# Only in development; on by default in GitHub Codespaces.
+TEST_PAYMENTS = DEBUG and os.environ.get("TEST_PAYMENTS", "1" if os.environ.get("CODESPACE_NAME") else "0") == "1"
+# SMS login (MSG91). Without these, development shows the OTP on screen.
+MSG91_AUTH_KEY = os.environ.get("MSG91_AUTH_KEY", "")
+MSG91_TEMPLATE_ID = os.environ.get("MSG91_TEMPLATE_ID", "")
 # Only these providers may add to a shared note without an admin approving it.
 AI_TRUSTED = [p.strip() for p in os.environ.get("AI_TRUSTED", "claude").split(",") if p.strip()]
 DOUBTS_PER_DAY = int(os.environ.get("DOUBTS_PER_DAY", "10"))

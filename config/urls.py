@@ -3,15 +3,19 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth
 from django.urls import path
-from core import learn, pay, practice, pwa, views
+from django.views.generic import RedirectView
+from core import account, learn, pay, practice, pwa, views
 
 admin.site.site_header = "EasyCrack — Admin"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", views.home, name="home"),
-    path("signup/", views.signup, name="signup"),
-    path("login/", auth.LoginView.as_view(), name="login"),
+    path("login/", account.mobile_login, name="login"),
+    path("login/password/", auth.LoginView.as_view(), name="password_login"),
+    path("signup/", RedirectView.as_view(url="/login/", query_string=True), name="signup"),
+    path("profile/", account.profile, name="profile"),
+    path("plans/", pay.plans, name="plans"),
     path("logout/", auth.LogoutView.as_view(), name="logout"),
     path("exam/<slug:slug>/", views.exam, name="exam"),
     path("paper/<int:paper_id>/", views.start, name="start"),

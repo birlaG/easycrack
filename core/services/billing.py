@@ -13,8 +13,16 @@ from django.utils import timezone
 from core.models import FreeUse, Order
 
 
-def payments_on():
+def has_keys():
     return bool(settings.RAZORPAY_KEY_ID and settings.RAZORPAY_KEY_SECRET)
+
+
+def test_mode():
+    return settings.TEST_PAYMENTS and not has_keys()
+
+
+def payments_on():
+    return has_keys() or test_mode()
 
 
 def owns(user, exam):

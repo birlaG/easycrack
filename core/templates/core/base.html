@@ -20,7 +20,7 @@ button,.btn{font:inherit;cursor:pointer;border:1px solid var(--accent);backgroun
 .badge{display:inline-block;font-size:12px;border:1px solid #e5c46b;background:#fff6dc;color:var(--warm);border-radius:20px;padding:1px 9px;margin:2px 4px 2px 0}
 .src{display:block;font-size:12px;color:var(--mute);margin-top:6px}
 .right{border-left:4px solid var(--good)}.wrong{border-left:4px solid var(--line)}
-input,textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px}
+input,textarea,select{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px}
 .row{display:flex;justify-content:space-between;gap:8px;margin:16px 0}
 .pre{white-space:pre-line}
 .msg{background:#fff6dc;border:1px solid #e5c46b;border-radius:8px;padding:10px 14px}
@@ -32,10 +32,10 @@ input,textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--line);
 @media print{.tabs{display:none!important}}summary{cursor:pointer;color:var(--accent)}[hidden]{display:none}
 </style></head><body>
 <header><div><b><a href="/">EasyCrack</a></b>
-{% if user.is_authenticated %}<a class="desk" href="/revise/">Progress</a>{% if user.is_staff %}<a href="/admin/">Admin</a>{% endif %}
-<form method="post" action="/logout/">{% csrf_token %}<button class="ghost">Log out</button></form>
-{% else %}<a href="/login/">Log in</a><a href="/signup/">Sign up</a>{% endif %}
+{% if user.is_authenticated %}<a class="desk" href="/plans/">Plans</a><a class="desk" href="/revise/">Progress</a><a class="desk" href="/profile/">Profile</a>{% if user.is_staff %}<a href="/admin/">Admin</a>{% endif %}
+<form class="desk" method="post" action="/logout/">{% csrf_token %}<button class="ghost">Log out</button></form>
+{% else %}<a href="/plans/">Plans</a><a href="/login/">Log in</a>{% endif %}
 </div></header><main>{% for m in messages %}<p class="msg">{{ m }}</p>{% endfor %}{% block body %}{% endblock %}</main>
-{% if user.is_authenticated %}<nav class="tabs"><a href="/">Exams</a><a href="/revise/">Progress</a></nav>{% endif %}
+{% if user.is_authenticated %}<nav class="tabs"><a href="/">Exams</a><a href="/plans/">Plans</a><a href="/revise/">Progress</a><a href="/profile/">Profile</a></nav>{% endif %}
 <script src="/static/pay.js"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});</script></body></html>

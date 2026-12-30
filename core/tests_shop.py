@@ -13,7 +13,7 @@ from core.models import Attempt, Bookmark, Exam, FreeUse, MockTest, Order, Paper
 PASSWORD = "x-very-long-pass-1"
 
 
-@override_settings(RAZORPAY_KEY_ID="rzp_test_x", RAZORPAY_KEY_SECRET="s3", RAZORPAY_WEBHOOK_SECRET="hook")
+@override_settings(TEST_PAYMENTS=False, RAZORPAY_KEY_ID="rzp_test_x", RAZORPAY_KEY_SECRET="s3", RAZORPAY_WEBHOOK_SECRET="hook")
 class ShopTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -138,7 +138,7 @@ class ShopTests(TestCase):
         self.assertEqual(self.client.get("/manifest.webmanifest").json()["short_name"], "EasyCrack")
 
     def test_free_without_keys(self):
-        with override_settings(RAZORPAY_KEY_ID=""):
+        with override_settings(RAZORPAY_KEY_ID="", TEST_PAYMENTS=False):
             for q in self.qs[:7]:
                 self.assertEqual(self.answer(q).status_code, 200)
 
@@ -202,5 +202,5 @@ class ShopTests(TestCase):
         r = visitor.get(url, follow=True)
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.redirect_chain[0][0], f"/login/?next={url}")
-        r = visitor.post("/login/?next=" + url, {"username": "s", "password": PASSWORD, "next": url})
+        r = visitor.post("/login/password/?next=" + url, {"username": "s", "password": PASSWORD, "next": url})
         self.assertEqual(r.headers["Location"], url)

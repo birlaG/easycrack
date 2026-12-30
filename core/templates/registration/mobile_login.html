@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}{% block body %}
+<h1>Log in or sign up</h1>
+{% if error %}<p class="msg">{{ error }}</p>{% endif %}
+{% if shown %}<p class="msg">Test mode, no SMS service set up. Your OTP is <b id="shown">{{ shown }}</b></p>{% endif %}
+<div class="card">
+{% if step == "code" %}
+ <form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  <p>Enter the OTP sent to +91 {{ mobile }}</p>
+  <p><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus aria-label="6-digit OTP"></p>
+  <button name="action" value="verify">Verify and continue</button></form>
+ <form method="post" class="row">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  <button class="ghost" name="action" value="send">Resend OTP</button>
+  <button class="ghost" name="action" value="change">Change number</button></form>
+{% else %}
+ <form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  <p><label>Mobile number<input name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" value="{{ mobile }}" required autofocus></label></p>
+  <button name="action" value="send">Send OTP</button></form>
+{% endif %}
+</div>
+<p class="mute">New here? The same steps create your account. <a href="/login/password/?next={{ next|urlencode }}">Log in with a password</a></p>
+{% endblock %}

@@ -1,8 +1,6 @@
 from datetime import timedelta
 from django.conf import settings
-from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -32,14 +30,6 @@ def home(request):
         total=Count("papers__questions", filter=Q(papers__questions__published=True)),
         sets=Count("papers", filter=Q(papers__questions__published=True), distinct=True)).order_by("name")
     return render(request, "core/home.html", {"exams": exams})
-
-
-def signup(request):
-    form = UserCreationForm(request.POST or None)
-    if form.is_valid():
-        login(request, form.save())
-        return redirect("home")
-    return render(request, "registration/signup.html", {"form": form})
 
 
 def exam(request, slug):

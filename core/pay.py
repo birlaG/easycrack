@@ -1,13 +1,21 @@
 import json
 import logging
+import secrets
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
-from .models import Exam, Order
+from .models import Exam, Order, Profile
 from .services import billing
+
+
+def plans(request):
+    exams = list(Exam.objects.filter(active=True).order_by("name"))
+    for e in exams:
+        e.owned = request.user.is_authenticated and billing.owns(request.user, e)
+    return render(request, "core/plans.html", {"exams": exams})
 
 
 @login_required
@@ -18,12 +26,19 @@ def buy(request, slug):
         return JsonResponse({"error": "This exam is free."}, status=400)
     if billing.owns(request.user, exam):
         return JsonResponse({"error": "You already have this exam."}, status=400)
+    if billing.test_mode():
+        order_id = "test_" + secrets.token_hex(8)
+        Order.objects.create(user=request.user, exam=exam, amount=exam.price * 100, razorpay_order_id=order_id)
+        billing.mark_paid(order_id, "test-no-money")
+        return JsonResponse({"test_paid": True})
     try:
         order = billing.create_order(request.user, exam)
     except Exception:
         logging.getLogger(__name__).exception("Razorpay order failed")
         return JsonResponse({"error": "Could not start the payment. Try again."}, status=502)
-    return JsonResponse({"key": settings.RAZORPAY_KEY_ID, "order_id": order.razorpay_order_id,
+    who = Profile.objects.filter(user=request.user).first()
+    prefill = {"contact": "+91" + who.mobile, "name": who.name, "email": who.email} if who else {}
+    return JsonResponse({"prefill": prefill, "key": settings.RAZORPAY_KEY_ID, "order_id": order.razorpay_order_id,
                          "amount": order.amount, "name": "EasyCrack", "description": exam.name})
 
 

@@ -262,3 +262,23 @@ class Review(models.Model):
     class Meta:
         unique_together = [("user", "question")]
         ordering = ["due"]
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
+    mobile = models.CharField(max_length=10, unique=True, help_text="10 digits, verified by OTP")
+    name = models.CharField(max_length=100, blank=True)
+    email = models.EmailField(blank=True)
+    target_exam = models.ForeignKey(Exam, null=True, blank=True, on_delete=models.SET_NULL)
+
+    def __str__(self):
+        return f"{self.name or 'Student'} ({self.mobile})"
+
+
+class Otp(models.Model):
+    mobile = models.CharField(max_length=10, db_index=True)
+    code_hash = models.CharField(max_length=64)
+    ip = models.CharField(max_length=45, blank=True)
+    tries = models.PositiveIntegerField(default=0)
+    used = models.BooleanField(default=False)
+    created = models.DateTimeField(auto_now_add=True)

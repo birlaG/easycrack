@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}{% block body %}
+<h1>Profile</h1>
+{% if form %}<form method="post" class="card">{% csrf_token %}
+ <p class="mute">Mobile: +91 {{ row.mobile }} (verified)</p>{{ form.as_p }}<button>Save</button></form>
+{% else %}<div class="card">Logged in as {{ user.username }}. This account has no mobile number.</div>{% endif %}
+<h2>My subscriptions</h2>
+{% for o in orders %}<a class="card" href="/exam/{{ o.exam.slug }}/">✔ {{ o.exam.name }}<br><span class="mute">Unlocked {{ o.paid_at|date:"d M Y" }} · one-time payment · no expiry</span></a>
+{% empty %}<p class="mute">Nothing bought yet. <a href="/plans/">See plans</a></p>{% endfor %}
+<h2>Activity</h2><div class="card">{{ solved }} question{{ solved|pluralize }} solved · <a href="/revise/">Progress report</a></div>
+<h2>Security</h2><div class="card mute">One device at a time.{% if device %} Signed in here since {{ device.since|date:"d M, H:i" }}.{% endif %} Logging in elsewhere signs this one out.</div>
+<form method="post" action="/logout/">{% csrf_token %}<button class="ghost">Log out</button></form>
+{% endblock %}

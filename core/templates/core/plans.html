@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}{% block body %}
+{% csrf_token %}<h1>Plans</h1>
+<p>Try free questions in each exam. Pay <b>once</b> per exam. No renewal.</p>
+{% if user.is_staff %}<p class="msg">You are an admin, so everything is already unlocked for you. Log in as a student to see what they see.</p>{% endif %}
+{% if not paying %}<p class="msg">Payments are switched off, so everything is free right now.</p>{% endif %}
+{% for exam in exams %}
+{% if exam.owned %}<div class="card"><h3>{{ exam.name }}</h3>✔ Unlocked</div>
+{% elif exam.price and paying %}<p class="mute">{{ exam.free_questions }} free questions, then:</p>{% include "core/_unlock.html" %}
+{% else %}<a class="card" href="/exam/{{ exam.slug }}/"><h3>{{ exam.name }}</h3>Free{% if exam.price %} for now (price ₹{{ exam.price }}){% endif %}</a>{% endif %}
+{% empty %}<p class="mute">No exams yet.</p>{% endfor %}
+{% endblock %}

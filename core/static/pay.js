@@ -9,6 +9,7 @@ document.addEventListener("click", async e => {
   try {
     const order = await post(b.dataset.url, {});
     if (order.error) throw new Error(order.error);
+    if (order.test_paid) return location.reload();
     if (!window.Razorpay) await new Promise((ok, fail) => {
       const s = document.createElement("script");
       s.src = "https://checkout.razorpay.com/v1/checkout.js";

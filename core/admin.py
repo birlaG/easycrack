@@ -3,7 +3,7 @@ from django.contrib import admin
 from django.contrib.admin.widgets import FilteredSelectMultiple
 from django.db import transaction
 from django.utils.html import format_html
-from .models import Addition, Concept, Exam, Insight, Material, Order, Paper, Question, Topic
+from .models import Addition, Concept, Exam, Insight, Material, Order, Paper, Profile, Question, Topic
 from .tasks import process_material, process_paper, build_insight, extend_note, process_syllabus, tag_topics
 
 
@@ -258,6 +258,16 @@ class TopicAdmin(admin.ModelAdmin):
     @admin.display(description="Questions")
     def question_count(self, t):
         return t.questions.count()
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ["mobile", "name", "email", "target_exam", "user"]
+    search_fields = ["mobile", "name", "email"]
+    readonly_fields = ["user"]
+
+    def has_add_permission(self, request):
+        return False
 
 
 admin.site.register(Concept, search_fields=["name"])

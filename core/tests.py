@@ -47,7 +47,7 @@ class FlowTests(TestCase):
 
     def test_login_needed_and_public_pages(self):
         self.assertEqual(self.client.get(f"/q/{self.q.id}/").status_code, 302)
-        for url in ("/", "/exam/demo/", "/signup/", "/login/"):
+        for url in ("/", "/exam/demo/", "/plans/", "/login/", "/login/password/"):
             self.assertEqual(self.client.get(url).status_code, 200, url)
 
     def test_hindi_search_keeps_vowel_signs(self):

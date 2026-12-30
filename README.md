@@ -44,6 +44,16 @@ Without Redis the admin page waits until processing finishes.
 - Payments are listed in Admin > Orders. After a refund tick **Revoked** there.
 - Razorpay asks for terms, privacy, refund and contact pages before going live; they are not included.
 
+## Login and profile
+- Students log in with a **mobile number and OTP**; the first login creates the account. They have a
+  Profile page (name, email, target exam, purchases) and a Plans page.
+- Real SMS needs an MSG91 account with a DLT-approved OTP template: set `MSG91_AUTH_KEY` and
+  `MSG91_TEMPLATE_ID`. In development without them the OTP is shown on screen; with
+  `DJANGO_DEBUG=0` login is refused instead.
+- Without Razorpay keys, Codespaces uses **test payments** (no money). `TEST_PAYMENTS=0` turns
+  them off. They never work with `DJANGO_DEBUG=0`.
+- Admins keep username and password at `/admin/`.
+
 ## One device per account
 Logging in on a second device signs out the first. Staff accounts are exempt. It limits password
 sharing but does not stop people taking turns.
@@ -139,8 +149,9 @@ Run both as systemd services behind Nginx with HTTPS:
     location / {
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
 Back up `db.sqlite3` (use `sqlite3 db.sqlite3 ".backup copy.db"`) and `media/`.
-Add rate limiting on `/login/` and `/signup/` in Nginx before opening to the public.
+Add rate limiting on `/login/` in Nginx before opening to the public.
