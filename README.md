@@ -20,6 +20,17 @@ For real uploads copy `.env.example` to `.env`, add at least one AI key (below),
 `DJANGO_DEBUG=1` locally and remove the `REDIS_URL` line if you have no Redis.
 Without Redis the admin page waits until processing finishes.
 
+## Run on GitHub Codespaces
+1. In GitHub: Settings > Codespaces > **New secret** `GEMINI_API_KEY`, allowed for this repository.
+2. On the repository page: **Code > Codespaces > Create codespace on main**. Setup runs by itself.
+3. In its terminal:
+
+       python manage.py createsuperuser
+       python manage.py check_ai
+       python manage.py runserver
+
+4. Open port 8000 from the **Ports** tab (add `/admin/` for the admin). Keep the port private.
+
 ## AI models
 Add any of these keys to `.env`. Each request goes to the first model in this order that has a key;
 if it fails or hits its limit, the next one is tried.

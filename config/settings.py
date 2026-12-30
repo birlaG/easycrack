@@ -14,6 +14,12 @@ if _env.exists():
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or ("dev-only-key" if DEBUG else None)
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+# GitHub Codespaces serves the app on its own address; allow it (development only).
+if DEBUG and os.environ.get("CODESPACE_NAME"):
+    _host = (f"{os.environ['CODESPACE_NAME']}-8000."
+             f"{os.environ.get('GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN', 'app.github.dev')}")
+    ALLOWED_HOSTS.append(_host)
+    CSRF_TRUSTED_ORIGINS = [f"https://{_host}", "https://localhost:8000"]
 
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
