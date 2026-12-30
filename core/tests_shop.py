@@ -195,3 +195,12 @@ class ShopTests(TestCase):
         for url in ("/admin/core/topic/", "/admin/core/exam/", f"/admin/core/exam/{exam.pk}/change/",
                     f"/admin/core/question/{self.qs[0].pk}/change/"):
             self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_protected_page_leads_to_login_and_back(self):
+        visitor = Client()
+        url = f"/paper/{self.paper.pk}/"
+        r = visitor.get(url, follow=True)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.redirect_chain[0][0], f"/login/?next={url}")
+        r = visitor.post("/login/?next=" + url, {"username": "s", "password": PASSWORD, "next": url})
+        self.assertEqual(r.headers["Location"], url)
