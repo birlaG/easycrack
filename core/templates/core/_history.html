@@ -1,1 +1,1 @@
-{% for t in history|slice:":6" %}<a class="badge" href="/q/{{ t.question_id }}/">Asked: {{ t.question.paper.exam.name }} · {{ t.question.paper.title }} {{ t.question.paper.year }} · Q{{ t.question.number }} ({{ t.get_role_display }})</a>{% endfor %}
+{% for t in history|slice:":6" %}<a class="badge" href="/q/{{ t.question_id }}/">Asked: {{ t.question.paper.exam_names }} · {{ t.question.paper.title }} {{ t.question.paper.year }} · Q{{ t.question.number }} ({{ t.get_role_display }})</a>{% endfor %}

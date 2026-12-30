@@ -1,14 +1,59 @@
+from django import forms
 from django.contrib import admin
+from django.contrib.admin.widgets import FilteredSelectMultiple
 from django.db import transaction
 from django.utils.html import format_html
 from .models import Addition, Exam, Material, Paper, Question, Insight, Concept
 from .tasks import process_material, process_paper, build_insight, extend_note
 
 
+class PaperChoices(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, p):
+        return f"{p} · {p.questions.count()} Q · in: {p.exam_names}"
+
+
+class ExamForm(forms.ModelForm):
+    papers = PaperChoices(Paper.objects.prefetch_related("exams"), required=False,
+                          widget=FilteredSelectMultiple("papers", False),
+                          help_text="Move papers right to add them, left to remove them. Nothing is deleted.")
+    copy_from = forms.ModelChoiceField(Exam.objects.all(), required=False, label="Also add all papers of",
+                                       help_text="Quick start: take every paper another exam has.")
+    materials = forms.ModelMultipleChoiceField(Material.objects.all(), required=False, label="Study material",
+                                               widget=FilteredSelectMultiple("study material", False),
+                                               help_text="Material marked 'every exam' is used anyway.")
+
+    class Meta:
+        model = Exam
+        fields = ["name", "slug", "description", "language", "active"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["papers"] = list(self.instance.papers.all())
+            self.initial["materials"] = list(self.instance.materials.all())
+
+
 @admin.register(Exam)
 class ExamAdmin(admin.ModelAdmin):
-    list_display = ["name", "language", "active"]
+    form = ExamForm
+    list_display = ["name", "language", "active", "paper_count"]
     prepopulated_fields = {"slug": ["name"]}
+    search_fields = ["name"]
+
+    def get_fields(self, request, obj=None):
+        return ["name", "slug", "description", "language", "active", "papers", "copy_from", "materials"]
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        exam, data = form.instance, form.cleaned_data
+        exam.papers.set(data["papers"])
+        if data["copy_from"]:
+            exam.papers.add(*data["copy_from"].papers.all())
+        exam.materials.set(data["materials"])
+
+    @admin.display(description="Papers")
+    def paper_count(self, e):
+        return e.papers.count()
 
 
 class Processed(admin.ModelAdmin):
@@ -33,18 +78,23 @@ class Processed(admin.ModelAdmin):
 class MaterialAdmin(Processed):
     task = process_material
     watched = ("file", "pasted_text")
-    list_display = ["title", "exam", "kind", "status", "error"]
-    list_filter = ["exam", "kind", "status"]
+    list_display = ["title", "used_for", "kind", "status", "error"]
+    list_filter = ["exams", "all_exams", "kind", "status"]
+    filter_horizontal = ["exams"]
     actions = ["reprocess", "add_to_notes"]
+
+    @admin.display(description="Used for")
+    def used_for(self, m):
+        return "Every exam" if m.all_exams else ", ".join(e.name for e in m.exams.all()) or "No exam yet"
 
     @admin.action(description="Add new points to existing notes (keeps the old note)")
     def add_to_notes(self, request, queryset):
         jobs = 0
         for m in queryset.filter(status="done"):
             notes = Question.objects.filter(insight__status="done")
-            if m.exam_id:
-                notes = notes.filter(paper__exam_id=m.exam_id)
-            for pk in notes.values_list("pk", flat=True):
+            if not m.all_exams:
+                notes = notes.filter(paper__exams__in=m.exams.all())
+            for pk in notes.values_list("pk", flat=True).distinct():
                 extend_note.delay(pk, m.pk)
                 jobs += 1
         self.message_user(request, f"Checking {jobs} notes. New points appear under Additions.")
@@ -54,8 +104,29 @@ class MaterialAdmin(Processed):
 class PaperAdmin(Processed):
     task = process_paper
     watched = ("file", "answer_key")
-    list_display = ["title", "exam", "year", "status", "published_count", "error"]
-    list_filter = ["exam", "year", "status"]
+    list_display = ["title", "in_exams", "year", "status", "published_count", "error"]
+    list_filter = ["exams", "year", "status"]
+    search_fields = ["title"]
+    filter_horizontal = ["exams"]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("exams")
+
+    @admin.display(description="Exams")
+    def in_exams(self, p):
+        return p.exam_names
+
+    def get_actions(self, request):
+        """Tick papers, then 'Add to <exam>' or 'Remove from <exam>'."""
+        actions = super().get_actions(request)
+        for exam in Exam.objects.order_by("name"):
+            for verb, word in (("add", "Add to"), ("remove", "Remove from")):
+                def run(modeladmin, req, queryset, exam=exam, verb=verb, word=word):
+                    getattr(exam.papers, verb)(*queryset)
+                    modeladmin.message_user(req, f"{word} {exam.name}: {queryset.count()} paper(s) done.")
+                name = f"{verb}_exam_{exam.pk}"
+                actions[name] = (run, name, f"{word}: {exam.name}".replace("%", "%%"))
+        return actions
 
     @admin.display(description="Published")
     def published_count(self, p):
@@ -65,7 +136,7 @@ class PaperAdmin(Processed):
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
     list_display = ["__str__", "short", "correct", "official", "published", "ai_status", "warning", "open_note"]
-    list_filter = ["published", "official", "paper__exam", "paper"]
+    list_filter = ["published", "official", "paper__exams", "paper"]
     search_fields = ["text", "topic"]
     list_select_related = ["paper", "insight"]
     actions = ["publish", "unpublish", "regenerate"]

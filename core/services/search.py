@@ -14,7 +14,9 @@ def words(text):
     return [w for w in dict.fromkeys(found) if len(w) > 1 and w not in STOP]
 
 
-def find(exam, query, limit=12, material=None):
+def find(exams, query, limit=12, material=None):
+    """exams: the exams whose material may be used (material marked for every exam is always used)."""
+    ids = [e.pk for e in exams] or [0]
     terms = words(query)[:60]
     if not terms:
         return []
@@ -23,10 +25,11 @@ def find(exam, query, limit=12, material=None):
         c.execute(
             "SELECT f.rowid FROM chunk_fts f "
             "JOIN core_chunk k ON k.id = f.rowid JOIN core_material m ON m.id = k.material_id "
-            "WHERE chunk_fts MATCH %s AND (m.exam_id = %s OR m.exam_id IS NULL) "
+            "WHERE chunk_fts MATCH %s AND (m.all_exams OR EXISTS (SELECT 1 FROM core_material_exams x "
+            "WHERE x.material_id = m.id AND x.exam_id IN (" + ",".join(["%s"] * len(ids)) + "))) "
             "AND (%s IS NULL OR m.id = %s) "
             "ORDER BY bm25(chunk_fts) LIMIT %s",
-            [match, exam.id, material and material.id, material and material.id, limit])
-        ids = [r[0] for r in c.fetchall()]
-    rows = Chunk.objects.select_related("material").in_bulk(ids)
-    return [rows[i] for i in ids]
+            [match, *ids, material and material.id, material and material.id, limit])
+        found = [r[0] for r in c.fetchall()]
+    rows = Chunk.objects.select_related("material").in_bulk(found)
+    return [rows[i] for i in found]

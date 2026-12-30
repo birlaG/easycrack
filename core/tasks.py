@@ -33,14 +33,14 @@ def process_paper(pk):
 
 @shared_task(rate_limit="20/m")
 def build_insight(pk):
-    q = Question.objects.select_related("paper__exam").get(pk=pk)
+    q = Question.objects.select_related("paper").get(pk=pk)
     row, _ = Insight.objects.get_or_create(question=q)
     _track(row, lambda: insight.build(q))
 
 
 @shared_task(rate_limit="20/m")
 def extend_note(question_pk, material_pk):
-    q = Question.objects.select_related("paper__exam", "insight").get(pk=question_pk)
+    q = Question.objects.select_related("paper", "insight").get(pk=question_pk)
     try:
         insight.extend(q, Material.objects.get(pk=material_pk))
     except Exception:  # the note stays as it was; running the action again retries

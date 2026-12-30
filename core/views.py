@@ -9,15 +9,28 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from .models import Addition, Attempt, Doubt, Exam, Question
+from .models import Addition, Attempt, Doubt, Exam, Paper, Question
 from .services import insight as insights
 
-LIVE = Q(published=True, paper__exam__active=True)
+
+
+def live():
+    """Published questions of papers that sit in at least one active exam (no duplicate rows)."""
+    return Question.objects.filter(published=True,
+                                   paper__in=Paper.objects.filter(exams__active=True).values("pk"))
+
+
+def _solved(user, **where):
+    if not user.is_authenticated:
+        return {}
+    rows = Attempt.objects.filter(user=user, **where).order_by("at")
+    return {qid: ok for qid, ok in rows.values_list("question_id", "is_correct")}
 
 
 def home(request):
     exams = Exam.objects.filter(active=True).annotate(
-        total=Count("papers__questions", filter=Q(papers__questions__published=True))).order_by("name")
+        total=Count("papers__questions", filter=Q(papers__questions__published=True)),
+        sets=Count("papers", filter=Q(papers__questions__published=True), distinct=True)).order_by("name")
     return render(request, "core/home.html", {"exams": exams})
 
 
@@ -31,21 +44,28 @@ def signup(request):
 
 def exam(request, slug):
     e = get_object_or_404(Exam, slug=slug, active=True)
-    papers = e.papers.annotate(total=Count("questions", filter=Q(questions__published=True))).filter(total__gt=0)
+    request.session["exam"] = e.slug  # a shared paper shows the exam the student came from
+    papers = list(e.papers.annotate(total=Count("questions", filter=Q(questions__published=True))).filter(total__gt=0))
+    solved = _solved(request.user, question__paper__in=papers, question__published=True)
+    done = dict.fromkeys([p.pk for p in papers], 0)
+    for paper_id in Question.objects.filter(pk__in=solved).values_list("paper_id", flat=True):
+        done[paper_id] += 1
+    for p in papers:
+        p.done, p.pct = done[p.pk], round(100 * done[p.pk] / p.total)
     return render(request, "core/exam.html", {"exam": e, "papers": papers})
 
 
 @login_required
 def start(request, paper_id):
     """Resume at the first unattempted question."""
-    qs = Question.objects.filter(LIVE, paper_id=paper_id)
+    qs = live().filter(paper_id=paper_id)
     done = Attempt.objects.filter(user=request.user, question__paper_id=paper_id).values("question_id")
     q = qs.exclude(id__in=done).first() or qs.first()
     return redirect("question", q.id) if q else redirect("home")
 
 
 def _get(qid):
-    return get_object_or_404(Question.objects.select_related("paper__exam"), LIVE, id=qid)
+    return get_object_or_404(live().select_related("paper"), id=qid)
 
 
 def _attempted(user, q):
@@ -55,11 +75,15 @@ def _attempted(user, q):
 @login_required
 def question(request, qid):
     q = _get(qid)
-    ids = list(Question.objects.filter(LIVE, paper=q.paper).values_list("id", flat=True))
-    i = ids.index(q.id)
+    ids = list(live().filter(paper=q.paper).values_list("id", "number"))
+    i = [pk for pk, _ in ids].index(q.id)
+    exams = q.paper.exams.filter(active=True)
+    current = exams.filter(slug=request.session.get("exam", "")).first() or exams.first()
+    solved = _solved(request.user, question__paper=q.paper)
+    grid = [(pk, number, {True: "good", False: "bad"}.get(solved.get(pk), "")) for pk, number in ids]
     return render(request, "core/question.html", {
-        "q": q, "position": i + 1, "total": len(ids),
-        "prev": ids[i - 1] if i else None, "next": ids[i + 1] if i + 1 < len(ids) else None})
+        "q": q, "exam": current, "grid": grid, "position": i + 1, "total": len(ids),
+        "prev": ids[i - 1][0] if i else None, "next": ids[i + 1][0] if i + 1 < len(ids) else None})
 
 
 @login_required
@@ -78,7 +102,7 @@ def answer(request, qid):
 def _note_context(request, qid):
     """The same note for every student. Staff can preview it before publishing."""
     staff = request.user.is_staff
-    q = (get_object_or_404(Question.objects.select_related("paper__exam"), id=qid)
+    q = (get_object_or_404(Question.objects.select_related("paper"), id=qid)
          if staff else _get(qid))
     row = getattr(q, "insight", None)
     if not (staff or _attempted(request.user, q)) or not row or row.status != "done":

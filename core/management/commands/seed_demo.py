@@ -29,7 +29,8 @@ class Command(BaseCommand):
         if Exam.objects.filter(slug="demo").exists():
             return self.stdout.write("Demo already exists.")
         exam = Exam.objects.create(name="Demo Exam", slug="demo", description="Sample content, not a real exam")
-        m = Material.objects.create(exam=exam, title="Demo Polity Notes", pasted_text=NOTES)
+        m = Material.objects.create(title="Demo Polity Notes", pasted_text=NOTES)
+        m.exams.add(exam)
         ingest.index_material(m)
         Material.objects.filter(pk=m.pk).update(status="done")
         src = [m.chunks.first()]
@@ -48,7 +49,8 @@ class Command(BaseCommand):
             "Article 21": ("Protection of life and personal liberty.", ["Covers both life and personal liberty."]),
         }
         for title, year, text, right, label, options in rows:
-            paper = Paper.objects.create(exam=exam, title=title, year=year, status="done")
+            paper = Paper.objects.create(title=title, year=year, status="done")
+            paper.exams.add(exam)
             q = Question.objects.create(paper=paper, number=1, text=text, options=opts(*options),
                                         correct=label, official=True, topic="Fundamental Rights", published=True)
             data = {

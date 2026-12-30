@@ -21,11 +21,11 @@ class Command(BaseCommand):
         exam, _ = Exam.objects.get_or_create(slug="bihar-adae", defaults={
             "name": "Bihar ADAE (Agricultural Engineering)",
             "description": "Demo paper. Answers are not from an official key."})
-        paper, created = Paper.objects.get_or_create(
-            exam=exam, title="Paper II, Series A (25/AGS/M-2023-06)",
-            defaults={"year": 2023, "status": "done"})
-        if not created:
+        title = "Paper II, Series A (25/AGS/M-2023-06)"
+        if Paper.objects.filter(title=title).exists():
             return self.stdout.write("Already loaded. Nothing changed.")
+        paper = Paper.objects.create(title=title, year=2023, status="done")
+        paper.exams.add(exam)
         notes = json.loads((DATA / "bihar_adae_notes.json").read_text(encoding="utf-8"))
         for row in json.loads((DATA / "bihar_adae.json").read_text(encoding="utf-8")):
             q = Question.objects.create(

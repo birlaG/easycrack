@@ -1,6 +1,7 @@
 {% extends "core/base.html" %}{% block body %}
 <h1>{{ exam.name }}</h1><p class="mute">Previous year papers</p>
-{% for p in papers %}<a class="card" href="/paper/{{ p.id }}/"><h3>{{ p.title }}</h3>
-<span class="mute">{{ p.year }} · {{ p.total }} questions</span></a>
+{% for p in papers %}<a class="card exam" href="/paper/{{ p.id }}/"><h3>{{ p.title }}</h3>
+<span class="mute">{{ p.year }} · {{ p.total }} questions{% if user.is_authenticated %} · {{ p.done }} solved{% endif %}</span>
+{% if user.is_authenticated %}<span class="bar"><i style="width:{{ p.pct }}%"></i></span>{% endif %}</a>
 {% empty %}<p class="mute">No papers published yet.</p>{% endfor %}
 {% endblock %}

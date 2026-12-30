@@ -29,7 +29,10 @@ change it in Admin if the exam was held in another year. When you have the offic
 the paper's answer key and check each changed question in Admin.
 
 ## Admin steps
-1. **Exams**: add the exam and pick the explanation language.
+1. **Exams**: add the exam. On the same page move existing papers and study material into it, or
+   choose **Also add all papers of** another exam. A paper can be in many exams; its questions, notes
+   and students' progress are shared, so nothing is generated again. Removing or deleting never
+   deletes the paper. In **Papers** you can also tick papers and **Add to** / **Remove from** an exam.
 2. **Materials**: upload notes, books, notebook photos, syllabus or paste articles. Wait for `done`.
 3. **Papers**: upload the old paper and paste the official answer key.
 4. **Questions**: read the red "Check" column, open **Read** to check the note, then **Publish**.
@@ -44,6 +47,7 @@ the paper's answer key and check each changed question in Admin.
 - Model: `claude-fable-5-2` (most capable, $8 / $40 per million input / output tokens). Expect very
   roughly $0.40-0.70 per question note (an estimate, not measured). Check the Console after one paper.
   For cheaper runs set `AI_MODEL=claude-opus-5-6` or `claude-sonnet-5-6`.
+- Notes are written once, in the paper's language (empty = its first exam's language).
 - Upgrading from the first version: delete `db.sqlite3` and run `migrate` again.
 - The AI is not trained on your files. It searches them for each question, so new uploads are used
   as soon as they are processed (for new or regenerated explanations).

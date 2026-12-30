@@ -18,6 +18,11 @@ class FlowTests(TestCase):
         self.q = Question.objects.get(paper__year=2024)
         User.objects.create_user("s", password="x-very-long-pass-1")
 
+    def material(self, **fields):
+        m = Material.objects.create(**fields)
+        m.exams.add(self.exam)
+        return m
+
     def login(self):
         self.client.login(username="s", password="x-very-long-pass-1")
 
@@ -46,11 +51,11 @@ class FlowTests(TestCase):
             self.assertEqual(self.client.get(url).status_code, 200, url)
 
     def test_hindi_search_keeps_vowel_signs(self):
-        m = Material.objects.create(exam=self.exam, title="हिंदी", pasted_text="अनुच्छेद 17 अस्पृश्यता का अंत करता है।")
+        m = self.material(title="हिंदी", pasted_text="अनुच्छेद 17 अस्पृश्यता का अंत करता है।")
         ingest.index_material(m)
-        self.assertEqual(search.find(self.exam, "अस्पृश्यता")[0].material, m)
+        self.assertEqual(search.find([self.exam], "अस्पृश्यता")[0].material, m)
         m.delete()
-        self.assertEqual(search.find(self.exam, "अस्पृश्यता"), [])
+        self.assertEqual(search.find([self.exam], "अस्पृश्यता"), [])
 
     def test_answer_key_formats(self):
         self.assertEqual(ingest.parse_key("1-B, 2) d\n3: 4  4.(a)"), {1: "B", 2: "D", 3: "D", 4: "A"})
@@ -63,7 +68,8 @@ class FlowTests(TestCase):
                      "title": "t", "sections": [{"heading": "h", "concept": "c", "blocks": [], "sources": [999999]}],
                      "traps": [], "quick_revision": [], "future_questions": [],
                      "tested_concepts": ["Article 21"]}
-        p = Paper(exam=self.exam, title="Up", year=2026, answer_key="1-A")
+        p = Paper.objects.create(title="Up", year=2026, answer_key="1-A")
+        p.exams.add(self.exam)
         p.file.save("p.txt", ContentFile(b"1. Which Article protects life?"))
         with mock.patch("core.services.llm.ask_json", side_effect=[extracted, explained]):
             tasks.process_paper(p.pk)
@@ -75,7 +81,7 @@ class FlowTests(TestCase):
         self.assertEqual(q.insight.data["sections"][0]["sources"], [])  # invented citation dropped
 
     def test_failure_is_recorded(self):
-        p = Paper(exam=self.exam, title="Bad", year=2026)
+        p = Paper(title="Bad", year=2026)
         p.file.save("p.xyz", ContentFile(b"?"))
         tasks.process_paper(p.pk)
         p.refresh_from_db()
@@ -133,10 +139,10 @@ class FlowTests(TestCase):
 
     def test_new_material_appends_once_and_keeps_the_note(self):
         before = self.q.insight.data
-        m = Material.objects.create(exam=self.exam, title="New", status="done",
+        m = self.material(title="New", status="done",
                                     pasted_text="Article 17 untouchability: the penalty law is from 1955.")
         ingest.index_material(m)
-        other = Material.objects.create(exam=self.exam, title="Unrelated", pasted_text="Rice needs water.")
+        other = self.material(title="Unrelated", pasted_text="Rice needs water.")
         ingest.index_material(other)
         reply = {"has_new": True, "conflict": False, "title": "Penalty law",
                  "blocks": [{"type": "para", "text": "1955", "items": [], "rows": []}]}
@@ -162,7 +168,7 @@ class FlowTests(TestCase):
         out = open("/dev/null", "w")
         call_command("load_bihar_adae", stdout=out)
         call_command("load_bihar_adae", stdout=out)  # safe to repeat
-        qs = Question.objects.filter(paper__exam__slug="bihar-adae", published=True)
+        qs = Question.objects.filter(paper__exams__slug="bihar-adae", published=True)
         self.assertEqual(qs.count(), 100)
         self.assertTrue(all(len(q.options) == 4 and q.correct in "ABCD" for q in qs))
         self.login()
@@ -174,7 +180,7 @@ class FlowTests(TestCase):
 
     def test_pasting_official_key_later(self):
         call_command("load_bihar_adae", stdout=open("/dev/null", "w"))
-        p = Paper.objects.get(exam__slug="bihar-adae")
+        p = Paper.objects.get(exams__slug="bihar-adae")
         Paper.objects.filter(pk=p.pk).update(answer_key="82-A, 83-B")
         with mock.patch("core.services.llm.ask_json") as ai:
             tasks.process_paper(p.pk)
@@ -184,9 +190,46 @@ class FlowTests(TestCase):
         self.assertEqual((changed.correct, changed.official), ("B", True))
         self.assertFalse(hasattr(changed, "insight"))
 
+    def test_one_paper_in_many_exams(self):
+        User.objects.create_superuser("boss", "b@x.in", "x-very-long-pass-1")
+        self.client.login(username="boss", password="x-very-long-pass-1")
+        data = {"name": "Second Exam", "slug": "second", "language": "Hindi", "active": "on",
+                "copy_from": self.exam.pk}
+        with mock.patch("core.services.llm.ask_json") as ai:
+            self.assertEqual(self.client.post("/admin/core/exam/add/", data).status_code, 302)
+        ai.assert_not_called()  # sharing never rewrites notes
+        second = Exam.objects.get(slug="second")
+        self.assertEqual(second.papers.count(), 2)
+        self.assertEqual(self.exam.papers.count(), 2)
+        page = self.client.get("/exam/second/").content.decode()
+        self.assertEqual(page.count("Sample Paper 1"), 1)
+        self.assertIn("Second Exam</a>", self.client.get(f"/q/{self.q.id}/").content.decode())
+        home = self.client.get("/").content.decode()
+        self.assertEqual(home.count("2 papers · 2 questions"), 2)
+        # remove from one exam, the other keeps it
+        paper = self.q.paper
+        self.client.post("/admin/core/paper/", {"action": f"remove_exam_{second.pk}", "_selected_action": [paper.pk]})
+        self.assertEqual(list(paper.exams.all()), [self.exam])
+        # deleting an exam keeps its papers and notes
+        self.exam.delete()
+        self.assertTrue(Question.objects.filter(pk=self.q.pk, insight__isnull=False).exists())
+        second.papers.clear()
+        self.assertEqual(self.client.get(f"/q/{self.q.id}/").status_code, 404)
+
+    def test_material_of_another_exam_is_not_used(self):
+        other = Exam.objects.create(name="Other", slug="other")
+        m = self.material(title="Zed", pasted_text="zymology facts")
+        ingest.index_material(m)
+        self.assertEqual(search.find([other], "zymology"), [])
+        m.all_exams = True
+        m.save()
+        self.assertEqual(search.find([other], "zymology")[0].material, m)
+
     def test_admin_pages(self):
         User.objects.create_superuser("a", "a@x.in", "x-very-long-pass-1")
         self.client.login(username="a", password="x-very-long-pass-1")
         for m in ("exam", "material", "paper", "question", "insight", "addition"):
             self.assertEqual(self.client.get(f"/admin/core/{m}/").status_code, 200, m)
+        for url in (f"exam/{self.exam.pk}/change/", "exam/add/", "paper/add/", "material/add/"):
+            self.assertEqual(self.client.get(f"/admin/core/{url}").status_code, 200, url)
         self.assertEqual(self.client.get(f"/admin/core/question/{self.q.id}/change/").status_code, 200)

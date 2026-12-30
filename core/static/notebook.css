@@ -38,3 +38,11 @@
 @media(max-width:500px){.notebook{margin-left:-10px;margin-right:-10px;padding-right:12px}}
 @media print{header,.noprint,summary{display:none!important}body{background:#fff}.notebook{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  details::details-content{content-visibility:visible;display:block}.sticky,tr,.practice{break-inside:avoid}}
+
+/* exam and paper cards, question grid */
+.card.exam{border-left:5px solid #a5281f;background:repeating-linear-gradient(#fffdf6 0,#fffdf6 29px,#e3ebf5 29px,#e3ebf5 30px)}
+.card.exam h3{font:700 20px/30px Kalam,cursive;color:#14539a}
+.bar{display:block;height:8px;border-radius:8px;background:#dfe3e8;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#1b7f4b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin-top:10px}
+.grid a{text-align:center;border:1px solid var(--line);border-radius:6px;padding:5px 0;background:#fff;color:#17202a}
+.grid a.good{background:#e8f6ee;border-color:#1b7f4b}.grid a.bad{background:#fdeceb;border-color:#b3372f}.grid a.now{outline:3px solid #1f5f99}

@@ -19,8 +19,8 @@ class Exam(models.Model):
 class Material(models.Model):
     """Study content the AI reads from."""
     KINDS = [(k, k.title()) for k in ("notes", "book", "article", "notebook", "syllabus")]
-    exam = models.ForeignKey(Exam, null=True, blank=True, on_delete=models.CASCADE,
-                             help_text="Leave empty to share with every exam")
+    exams = models.ManyToManyField(Exam, blank=True, related_name="materials")
+    all_exams = models.BooleanField("Use for every exam", default=False)
     kind = models.CharField(max_length=20, choices=KINDS, default="notes")
     title = models.CharField(max_length=200)
     file = models.FileField(upload_to="materials/", blank=True,
@@ -41,7 +41,10 @@ class Chunk(models.Model):
 
 
 class Paper(models.Model):
-    exam = models.ForeignKey(Exam, on_delete=models.CASCADE, related_name="papers")
+    exams = models.ManyToManyField(Exam, blank=True, related_name="papers",
+                                   help_text="One paper can be in many exams. Questions and notes are shared.")
+    language = models.CharField(max_length=40, blank=True,
+                                help_text="Language of the notes. Empty = language of its first exam")
     title = models.CharField(max_length=200)
     year = models.PositiveIntegerField()
     file = models.FileField(upload_to="papers/", blank=True, help_text="PDF, image or TXT")
@@ -54,6 +57,15 @@ class Paper(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.year})"
+
+    @property
+    def exam_names(self):
+        return ", ".join(e.name for e in self.exams.all()) or "General"
+
+    @property
+    def note_language(self):
+        first = min(self.exams.all(), key=lambda e: e.pk, default=None)
+        return self.language or (first.language if first else "English")
 
 
 class Question(models.Model):

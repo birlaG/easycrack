@@ -1,5 +1,5 @@
 {% extends "core/base.html" %}{% block body %}
-<p class="mute noprint">{{ q.paper.exam.name }} · {{ q.paper }} · Q{{ q.number }}
+<p class="mute noprint">{{ q.paper.exam_names }} · {{ q.paper }} · Q{{ q.number }}
  <button class="ghost" onclick="window.print()">Print / save PDF</button></p>
 <div class="card"><p class="pre"><b>Q{{ q.number }}.</b> {{ q.text }}</p>{% if q.image %}<img src="{{ q.image.url }}" alt="Question figure" style="max-width:100%">{% endif %}
 <ol type="A">{% for o in q.options %}<li>{{ o.text }}</li>{% endfor %}</ol></div>
