@@ -7,7 +7,8 @@ from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
-from core.models import Attempt, Bookmark, Exam, FreeUse, MockTest, Order, Paper
+from core import tasks
+from core.models import Attempt, Bookmark, Exam, FreeUse, MockTest, Order, Paper, Review
 
 PASSWORD = "x-very-long-pass-1"
 
@@ -140,3 +141,57 @@ class ShopTests(TestCase):
         with override_settings(RAZORPAY_KEY_ID=""):
             for q in self.qs[:7]:
                 self.assertEqual(self.answer(q).status_code, 200)
+
+    def test_syllabus_weightage_and_topic_practice(self):
+        page = self.client.get("/exam/bihar-adae/syllabus/").content.decode()
+        self.assertIn("Farm machinery", page)
+        self.assertIn("Unlock this exam", page)  # tracker is paid
+        t = self.exam.topics.get(name="Thermodynamics and energy")
+        listing = self.client.get(f"/exam/bihar-adae/topic/{t.pk}/").content.decode()
+        self.assertNotIn(self.qs[0].text[:30], listing)  # locked text stays hidden
+        self.order()
+        Order.objects.update(paid_at=timezone.now())
+        self.assertIn(self.qs[0].text[:30], self.client.get(f"/exam/bihar-adae/topic/{t.pk}/").content.decode())
+        self.answer(self.qs[0])
+        self.assertIn("1 solved", self.client.get("/exam/bihar-adae/syllabus/").content.decode())
+
+    def test_wrong_answers_come_back_at_growing_gaps(self):
+        self.order()
+        Order.objects.update(paid_at=timezone.now())
+        q = self.qs[0]
+        wrong = next(x for x in "ABCD" if x != q.correct)
+        self.client.post(f"/q/{q.pk}/answer/", {"chosen": wrong})
+        row = Review.objects.get()
+        self.assertEqual((row.step, row.due), (0, timezone.localdate() + timedelta(days=1)))
+        self.client.post(f"/q/{q.pk}/answer/", {"chosen": q.correct})  # early: no change
+        self.assertEqual(Review.objects.get().step, 0)
+        for step in (1, 2, 3):
+            Review.objects.update(due=timezone.localdate())
+            self.assertIn(q.text[:30], self.client.get("/revise/").content.decode())
+            self.client.post(f"/q/{q.pk}/answer/", {"chosen": q.correct})
+            self.assertEqual(Review.objects.get().step, step)
+        Review.objects.update(due=timezone.localdate())
+        self.client.post(f"/q/{q.pk}/answer/", {"chosen": q.correct})
+        self.assertFalse(Review.objects.exists())
+
+    def test_admin_syllabus_makes_topics_and_tags(self):
+        exam = Exam.objects.create(name="New", slug="new", syllabus_text="Unit 1: Heat, Power")
+        self.paper.exams.add(exam)
+
+        def reply(system, content, schema, **kw):
+            if "topics" in schema["properties"]:
+                return {"topics": [{"subject": "Unit 1", "name": "Heat"}]}
+            topic = exam.topics.get().pk
+            return {"items": [{"question": q.pk, "topics": [topic, 999999]} for q in self.qs]}
+
+        with mock.patch("core.services.llm.ask_json", side_effect=reply):
+            tasks.process_syllabus(exam.pk)
+            tasks.process_syllabus(exam.pk)  # again: nothing is doubled
+        exam.refresh_from_db()
+        self.assertEqual((exam.syllabus_status, exam.topics.count()), ("done", 1))
+        self.assertEqual(exam.topics.get().questions.count(), 100)
+        User.objects.create_superuser("boss", "b@x.in", PASSWORD)
+        self.client.login(username="boss", password=PASSWORD)
+        for url in ("/admin/core/topic/", "/admin/core/exam/", f"/admin/core/exam/{exam.pk}/change/",
+                    f"/admin/core/question/{self.qs[0].pk}/change/"):
+            self.assertEqual(self.client.get(url).status_code, 200, url)

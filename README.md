@@ -52,6 +52,15 @@ sharing but does not stop people taking turns.
 Timed mock tests (optional negative marking), saved questions, a progress page, and swipe between
 questions. On a phone use the browser's **Add to Home screen** to install it (needs HTTPS).
 
+## Syllabus, topics and revision
+- Admin > Exams: upload or paste the **syllabus** and save. AI makes the topic list and puts every
+  question under its topics. Fix names in Admin > Topics, and a question's topics in Admin > Questions.
+- Uploading again only adds topics; delete old ones yourself. New papers are tagged by themselves.
+- Students get topic-wise practice and a weightage table (open to all), and with the paid exam a
+  weak/strong tracker and a revision queue (wrong answers return after 1, 3, 7 and 15 days).
+- The Bihar demo has a sample topic list made from the paper, **not** the official syllabus. Delete
+  those topics before uploading the real one.
+
 ## AI models
 Add any of these keys to `.env`. Each request goes to the first model in this order that has a key;
 if it fails or hits its limit, the next one is tried.

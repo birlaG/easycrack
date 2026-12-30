@@ -23,7 +23,8 @@ class Command(BaseCommand):
             "description": "Demo paper. Answers are not from an official key."})
         title = "Paper II, Series A (25/AGS/M-2023-06)"
         if Paper.objects.filter(title=title).exists():
-            return self.stdout.write("Already loaded. Nothing changed.")
+            self.sample_topics(exam)
+            return self.stdout.write("Already loaded.")
         paper = Paper.objects.create(title=title, year=2023, status="done")
         paper.exams.add(exam)
         notes = json.loads((DATA / "bihar_adae_notes.json").read_text(encoding="utf-8"))
@@ -37,4 +38,18 @@ class Command(BaseCommand):
                 keep = q.review_note
                 insight.save(q, notes[str(q.number)], [])
                 Question.objects.filter(pk=q.pk).update(review_note=keep, published=True)
+        self.sample_topics(exam)
         self.stdout.write("Loaded 100 questions, 5 with full notes.")
+
+    def sample_topics(self, exam):
+        """A stand-in topic list taken from the paper, until the official syllabus is uploaded."""
+        if exam.topics.exists():
+            return
+        topics = {}
+        for q in Question.objects.filter(paper__exams=exam).order_by("number"):
+            if q.topic:
+                if q.topic not in topics:
+                    topics[q.topic] = exam.topics.create(
+                        subject="Sample list from the paper, not the official syllabus",
+                        name=q.topic, order=len(topics))
+                q.topics.add(topics[q.topic])

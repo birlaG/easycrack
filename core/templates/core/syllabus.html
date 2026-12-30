@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}{% block body %}
+<p class="mute"><a href="/exam/{{ exam.slug }}/">← {{ exam.name }}</a></p>
+<h1>Syllabus</h1>
+<h2>Weightage: questions asked per topic</h2>
+<p class="mute">Counted from the papers on this site{% if years|length < 3 %}. With only {{ years|length }} year{{ years|length|pluralize }} of papers this is not a trend yet{% endif %}.</p>
+<div class="scroll"><table class="weight"><tr><th>Topic</th>{% for y in years %}<th>{{ y }}</th>{% endfor %}<th>Share</th></tr>
+{% for t in ranked %}<tr><td><a href="/exam/{{ exam.slug }}/topic/{{ t.id }}/">{{ t.name }}</a></td>{% for n in t.years %}<td>{{ n|default:"-" }}</td>{% endfor %}<td>{{ t.share }}%</td></tr>
+{% empty %}<tr><td>No topics yet.</td></tr>{% endfor %}</table></div>
+<h2>Your tracker</h2>
+{% if paid %}<p class="msg">Started {{ covered }} of {{ topics|length }} topics. Weak means under 60% right.</p>
+{% else %}<p class="msg">The tracker shows your weak and strong topics. {% if user.is_authenticated %}<a href="/exam/{{ exam.slug }}/">Unlock this exam</a> to use it.{% else %}<a href="/login/">Log in</a> to use it.{% endif %}</p>{% endif %}
+{% regroup topics by subject as groups %}
+{% for g in groups %}{% if g.grouper %}<h3>{{ g.grouper }}</h3>{% endif %}
+{% for t in g.list %}<a class="card topic {% if paid %}{{ t.state }}{% endif %}" href="/exam/{{ exam.slug }}/topic/{{ t.id }}/">{{ t.name }}
+<span class="mute">{{ t.total }} question{{ t.total|pluralize }}{% if paid %} · {% if t.state == "new" %}not started{% else %}{{ t.state }}, {{ t.done }} solved, {{ t.accuracy }}% right{% endif %}{% endif %}</span></a>{% endfor %}{% endfor %}
+{% endblock %}

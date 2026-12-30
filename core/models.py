@@ -15,6 +15,12 @@ class Exam(models.Model):
     price = models.PositiveIntegerField("Price in ₹ (one time)", default=0, help_text="0 = the whole exam is free")
     free_questions = models.PositiveIntegerField("Free questions", default=5,
                                                  help_text="How many questions a student can try before paying")
+    syllabus = models.FileField(upload_to="syllabus/", blank=True,
+                                help_text="PDF, image, DOCX or TXT. Topics are read from it.")
+    syllabus_text = models.TextField("Or paste the syllabus", blank=True)
+    syllabus_status = models.CharField(max_length=12, choices=[
+        ("", "-"), ("processing", "Processing"), ("done", "Done"), ("failed", "Failed")], blank=True, editable=False)
+    syllabus_error = models.TextField(blank=True, editable=False)
 
     def __str__(self):
         return self.name
@@ -72,6 +78,21 @@ class Paper(models.Model):
         return self.language or (first.language if first else "English")
 
 
+class Topic(models.Model):
+    """One line of an exam's syllabus."""
+    exam = models.ForeignKey(Exam, on_delete=models.CASCADE, related_name="topics")
+    subject = models.CharField(max_length=120, blank=True)
+    name = models.CharField(max_length=200)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+        unique_together = [("exam", "subject", "name")]
+
+    def __str__(self):
+        return f"{self.name} ({self.exam})"
+
+
 class Question(models.Model):
     paper = models.ForeignKey(Paper, on_delete=models.CASCADE, related_name="questions")
     number = models.PositiveIntegerField()
@@ -85,6 +106,8 @@ class Question(models.Model):
     topic = models.CharField(max_length=120, blank=True)
     keywords = models.JSONField(default=list, blank=True)
     published = models.BooleanField(default=False)
+    topics = models.ManyToManyField(Topic, blank=True, related_name="questions",
+                                    help_text="Syllabus topics, per exam")
 
     class Meta:
         ordering = ["number"]
@@ -227,3 +250,15 @@ class MockTest(models.Model):
     @property
     def score(self):
         return round(self.correct - self.wrong * self.negative, 2)
+
+
+class Review(models.Model):
+    """A question a student got wrong, coming back at growing gaps."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    step = models.PositiveIntegerField(default=0)
+    due = models.DateField()
+
+    class Meta:
+        unique_together = [("user", "question")]
+        ordering = ["due"]

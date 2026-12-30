@@ -3,8 +3,8 @@ from django.contrib import admin
 from django.contrib.admin.widgets import FilteredSelectMultiple
 from django.db import transaction
 from django.utils.html import format_html
-from .models import Addition, Concept, Exam, Insight, Material, Order, Paper, Question
-from .tasks import process_material, process_paper, build_insight, extend_note
+from .models import Addition, Concept, Exam, Insight, Material, Order, Paper, Question, Topic
+from .tasks import process_material, process_paper, build_insight, extend_note, process_syllabus, tag_topics
 
 
 class PaperChoices(forms.ModelMultipleChoiceField):
@@ -24,7 +24,8 @@ class ExamForm(forms.ModelForm):
 
     class Meta:
         model = Exam
-        fields = ["name", "slug", "description", "language", "active", "price", "free_questions"]
+        fields = ["name", "slug", "description", "language", "active", "price", "free_questions",
+                  "syllabus", "syllabus_text"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -36,13 +37,13 @@ class ExamForm(forms.ModelForm):
 @admin.register(Exam)
 class ExamAdmin(admin.ModelAdmin):
     form = ExamForm
-    list_display = ["name", "language", "active", "price", "free_questions", "paper_count"]
+    list_display = ["name", "language", "active", "price", "free_questions", "paper_count", "topic_list", "syllabus_state"]
     prepopulated_fields = {"slug": ["name"]}
     search_fields = ["name"]
 
     def get_fields(self, request, obj=None):
         return ["name", "slug", "description", "language", "active", "price", "free_questions",
-                "papers", "copy_from", "materials"]
+                "syllabus", "syllabus_text", "papers", "copy_from", "materials"]
 
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
@@ -51,6 +52,28 @@ class ExamAdmin(admin.ModelAdmin):
         if data["copy_from"]:
             exam.papers.add(*data["copy_from"].papers.all())
         exam.materials.set(data["materials"])
+        if set(form.changed_data) & {"syllabus", "syllabus_text"} and (exam.syllabus or exam.syllabus_text.strip()):
+            transaction.on_commit(lambda: process_syllabus.delay(exam.pk))
+        elif set(form.changed_data) & {"papers", "copy_from"} and exam.topics.exists():
+            transaction.on_commit(lambda: tag_topics.delay(exam.pk))
+
+    actions = ["read_syllabus"]
+
+    @admin.action(description="Read syllabus / tag new questions with topics")
+    def read_syllabus(self, request, queryset):
+        for e in queryset:
+            if e.topics.exists():
+                tag_topics.delay(e.pk)
+            elif e.syllabus or e.syllabus_text.strip():
+                process_syllabus.delay(e.pk)
+
+    @admin.display(description="Topics")
+    def topic_list(self, e):
+        return format_html('<a href="/admin/core/topic/?exam__id__exact={}">{} topics</a>', e.pk, e.topics.count())
+
+    @admin.display(description="Syllabus")
+    def syllabus_state(self, e):
+        return f"{e.get_syllabus_status_display()} {e.syllabus_error[:80]}"
 
     @admin.display(description="Papers")
     def paper_count(self, e):
@@ -141,6 +164,7 @@ class QuestionAdmin(admin.ModelAdmin):
     search_fields = ["text", "topic"]
     list_select_related = ["paper", "insight"]
     actions = ["publish", "unpublish", "regenerate"]
+    filter_horizontal = ["topics"]
 
     def save_model(self, request, obj, form, change):
         edited = set(form.changed_data) & {"text", "options", "correct", "image"}
@@ -222,6 +246,18 @@ class OrderAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(Topic)
+class TopicAdmin(admin.ModelAdmin):
+    list_display = ["id", "subject", "name", "order", "exam", "question_count"]
+    list_editable = ["subject", "name", "order"]
+    list_filter = ["exam"]
+    search_fields = ["name", "subject"]
+
+    @admin.display(description="Questions")
+    def question_count(self, t):
+        return t.questions.count()
 
 
 admin.site.register(Concept, search_fields=["name"])

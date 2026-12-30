@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .models import Attempt, Bookmark, MockTest, Question
-from .services import billing
+from .services import billing, study
 from .views import live
 
 NEGATIVE = {"0": 0, "0.25": 0.25, "0.33": 1 / 3}
@@ -53,6 +53,7 @@ def finish(test):
             ok = chosen == q.correct
             test.correct += ok
             test.wrong += not ok
+            study.record(test.user_id, q, ok)
             attempts.append(Attempt(user_id=test.user_id, question=q, chosen=chosen, is_correct=ok))
         Attempt.objects.bulk_create(attempts)
         test.finished = min(timezone.now(), test.deadline)

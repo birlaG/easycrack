@@ -2,6 +2,7 @@
 {% csrf_token %}<h1>{{ exam.name }}</h1><p class="mute">Previous year papers</p>
 {% if locked %}{% if user.is_authenticated %}<p class="msg">Free questions left: {{ left }} of {{ exam.free_questions }}</p>{% endif %}{% include "core/_unlock.html" %}
 {% elif owned %}<p class="msg">✔ Unlocked for your account</p>{% endif %}
+{% if exam.topics.exists %}<p><a class="btn" href="/exam/{{ exam.slug }}/syllabus/">Syllabus, weightage and topic practice</a></p>{% endif %}
 {% for p in papers %}<a class="card exam" href="/paper/{{ p.id }}/"><h3>{{ p.title }}</h3>
 <span class="mute">{{ p.year }} · {{ p.total }} questions{% if user.is_authenticated %} · {{ p.done }} solved{% endif %}</span>
 {% if user.is_authenticated %}<span class="bar"><i style="width:{{ p.pct }}%"></i></span>{% endif %}</a>

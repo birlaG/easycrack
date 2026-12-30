@@ -10,7 +10,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .models import Addition, Attempt, Bookmark, Doubt, Exam, MockTest, Paper, Question
-from .services import billing, insight as insights, llm
+from .services import billing, insight as insights, llm, study
 
 
 
@@ -111,6 +111,7 @@ def answer(request, qid):
         return JsonResponse({"error": "Your free questions for this exam are finished. Reload to unlock it."}, status=402)
     ok = chosen == q.correct
     Attempt.objects.create(user=request.user, question=q, chosen=chosen, is_correct=ok)
+    study.record(request.user.pk, q, ok)
     doubt = q.review_note.removeprefix("Doubtful: ") if q.review_note.startswith("Doubtful: ") else ""
     return JsonResponse({"correct": q.correct, "ok": ok, "official": q.official, "doubt": doubt,
                          "left": None if billing.full_access(request.user, q.paper)
@@ -220,9 +221,11 @@ def revise(request):
     streak, day = 0, today if today in days else today - timedelta(days=1)
     while day in days:
         streak, day = streak + 1, day - timedelta(days=1)
+    from .learn import due_reviews  # learn imports this module
+    due, due_locked = due_reviews(request.user)
     visible = set(live().values_list("pk", flat=True))
     return render(request, "core/revise.html", {
-        "topics": rows, "solved": len(latest),
+        "topics": rows, "solved": len(latest), "due": due, "due_locked": due_locked,
         "accuracy": round(100 * sum(a.is_correct for a in latest.values()) / len(latest)) if latest else 0,
         "streak": streak, "week": [(d, n, round(100 * n / top)) for d, n in week],
         "wrong": [a.question for a in latest.values() if not a.is_correct and a.question_id in visible],

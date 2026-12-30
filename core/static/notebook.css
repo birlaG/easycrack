@@ -54,3 +54,8 @@
 .pick{display:block;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;white-space:pre-line}.pick input{width:auto;margin-right:6px}
 .pick:has(input:checked){border-color:#1f5f99;background:#eaf2fb}
 .card.miss{border-left:4px solid var(--bad)}
+
+/* syllabus */
+.weight{border-collapse:collapse;width:100%;background:#fff}.weight th,.weight td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+.card.topic{margin:8px 0;padding:10px 14px}.card.topic .mute{display:block}
+.card.topic.weak{border-left:5px solid var(--bad)}.card.topic.strong{border-left:5px solid var(--good)}

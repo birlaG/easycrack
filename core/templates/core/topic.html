@@ -1,0 +1,8 @@
+{% extends "core/base.html" %}{% block body %}
+<p class="mute"><a href="/exam/{{ exam.slug }}/syllabus/">← Syllabus</a></p>
+<h1>{{ topic.name }}</h1><p class="mute">{{ topic.subject }} · {{ questions|length }} question{{ questions|length|pluralize }} from previous papers</p>
+{% for q in questions %}<a class="card {{ q.state }}" href="/q/{{ q.id }}/">
+{% if q.open %}{{ q.text|truncatechars:120 }}{% else %}Question {{ q.number }}{% endif %}
+<br><span class="mute">{{ q.paper }} · Q{{ q.number }}{% if q.state == "right" %} · ✔ solved{% elif q.state == "miss" %} · ✘ try again{% endif %}</span></a>
+{% empty %}<p class="mute">Not asked in the papers here yet.</p>{% endfor %}
+{% endblock %}

@@ -1,6 +1,11 @@
 {% extends "core/base.html" %}{% block body %}
 <h1>Your progress</h1>
 <div class="stats"><div class="card"><b>{{ solved }}</b>solved</div><div class="card"><b>{{ accuracy }}%</b>accuracy</div><div class="card"><b>{{ streak }}</b>day streak</div></div>
+<h2>Revise today</h2>
+<p class="mute">Wrong answers come back after 1, 3, 7 and 15 days.</p>
+{% for q in due %}<a class="card miss" href="/q/{{ q.id }}/">{{ q.text|truncatechars:120 }}<br><span class="mute">{{ q.paper }}</span></a>
+{% empty %}{% if not due_locked %}<p class="mute">Nothing due today.</p>{% endif %}{% endfor %}
+{% if due_locked %}<p class="msg">{{ due_locked }} question{{ due_locked|pluralize }} due. Unlock the exam to get your revision queue.</p>{% endif %}
 <div class="card"><h3>Last 7 days</h3><div class="week">{% for day, n, pct in week %}<div><span>{{ n }}</span><i style="height:{{ pct }}px"></i>{{ day|date:"D" }}</div>{% endfor %}</div></div>
 <h2>Accuracy by topic (weakest first)</h2>
 {% for name, right, total, pct in topics %}<div class="card">{{ name }}: {{ right }} of {{ total }} ({{ pct }}%)<span class="bar"><i style="width:{{ pct }}%"></i></span></div>
