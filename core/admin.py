@@ -135,8 +135,8 @@ class PaperAdmin(Processed):
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
-    list_display = ["__str__", "short", "correct", "official", "published", "ai_status", "warning", "open_note"]
-    list_filter = ["published", "official", "paper__exams", "paper"]
+    list_display = ["__str__", "short", "correct", "official", "published", "ai_status", "written_by", "warning", "open_note"]
+    list_filter = ["published", "official", "insight__status", "insight__model", "paper__exams", "paper"]
     search_fields = ["text", "topic"]
     list_select_related = ["paper", "insight"]
     actions = ["publish", "unpublish", "regenerate"]
@@ -166,6 +166,11 @@ class QuestionAdmin(admin.ModelAdmin):
         i = getattr(q, "insight", None)
         return f"{i.status} {i.error[:80]}" if i else "-"
 
+    @admin.display(description="Written by")
+    def written_by(self, q):
+        i = getattr(q, "insight", None)
+        return i.model if i and i.model else "-"
+
     @admin.display(description="Check")
     def warning(self, q):
         return format_html('<b style="color:#c00">{}</b>', q.review_note) if q.review_note else ""
@@ -188,13 +193,13 @@ class QuestionAdmin(admin.ModelAdmin):
 
 @admin.register(Insight)
 class InsightAdmin(admin.ModelAdmin):
-    list_display = ["question", "status", "error"]
-    list_filter = ["status"]
+    list_display = ["question", "status", "model", "error"]
+    list_filter = ["status", "model"]
 
 
 @admin.register(Addition)
 class AdditionAdmin(admin.ModelAdmin):
-    list_display = ["title", "question", "status", "at"]
+    list_display = ["title", "question", "status", "model", "at"]
     list_editable = ["status"]
     list_filter = ["status", "question__paper"]
 

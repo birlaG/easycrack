@@ -65,8 +65,15 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-AI_MODEL = os.environ.get("AI_MODEL", "claude-fable-5-2")
-AI_FALLBACK_MODEL = os.environ.get("AI_FALLBACK_MODEL", "claude-opus-5-6")
+# Best first. A model without its key in .env is skipped; if one fails, the next is tried.
+AI_CHAIN = [e.strip() for e in os.environ.get("AI_CHAIN", ",".join([
+    "claude:claude-fable-5-2", "claude:claude-opus-5-6",
+    "gemini:gemini-4-hydrogen", "gemini:gemini-3.8-flash", "gemini:gemini-3.5-flash-lite",
+    "groq:openai/gpt-oss-120b", "openrouter:openrouter/free",
+    "local:" + os.environ.get("LOCAL_AI_MODEL", ""),
+])).split(",") if e.strip()]
+# Only these providers may add to a shared note without an admin approving it.
+AI_TRUSTED = [p.strip() for p in os.environ.get("AI_TRUSTED", "claude").split(",") if p.strip()]
 DOUBTS_PER_DAY = int(os.environ.get("DOUBTS_PER_DAY", "10"))
 # Add confident doubt answers to the shared note at once; 0 = admin approves each one first.
 NOTE_AUTO_ADD = os.environ.get("NOTE_AUTO_ADD", "1") == "1"

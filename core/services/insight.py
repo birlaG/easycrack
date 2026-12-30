@@ -126,7 +126,9 @@ def save(question, data, chunks):
     question.review_note = "\n".join(notes)
     question.save()
 
-    Insight.objects.update_or_create(question=question, defaults={"data": data, "status": "done", "error": "", "checked": []})
+    Insight.objects.update_or_create(question=question, defaults={
+        "data": data, "status": "done", "error": "", "checked": [],
+        "model": getattr(data, "model", "")})
 
     question.tags.all().delete()
     wanted = []  # strongest role first
@@ -229,10 +231,11 @@ def extend(question, material):
                                       language=question.paper.note_language, blocks=BLOCK_GUIDE)
         r = llm.ask_json(system, [{"type": "text", "text": prompt}], EXTEND_SCHEMA, effort="medium")
         if (r["has_new"] or r["conflict"]) and r["blocks"]:
-            live = settings.NOTE_AUTO_ADD and not r["conflict"]
+            model = getattr(r, "model", "")
+            live = settings.NOTE_AUTO_ADD and not r["conflict"] and llm.trusted(model)
             title = ("CHECK, conflicts with note: " if r["conflict"] else "") + r["title"]
             extra = question.additions.create(title=title[:200], blocks=r["blocks"], material=material,
-                                              status="live" if live else "pending")
+                                              model=model, status="live" if live else "pending")
     row.checked = row.checked + [material.id]
     row.save(update_fields=["checked"])
     return extra

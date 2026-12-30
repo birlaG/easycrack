@@ -10,7 +10,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .models import Addition, Attempt, Doubt, Exam, Paper, Question
-from .services import insight as insights
+from .services import insight as insights, llm
 
 
 
@@ -154,15 +154,17 @@ def ask(request, qid):
         doubt.delete()
         return JsonResponse({"error": "AI is busy. Please try again."}, status=502)
     doubt.reply = r["reply"]
-    doubt.reusable = r["relevant"] and r["confidence"] == "high"
+    model = getattr(r, "model", "")
+    sure = r["confidence"] == "high" and llm.trusted(model)
+    doubt.reusable = r["relevant"] and sure
     doubt.save()
     out = {"reply": r["reply"], "message": "", "html": ""}
     if r["already_in_note"]:
         out["message"] = f"This is already in the note: {r['where']}"
     elif r["relevant"] and r["blocks"] and q.additions.count() < 40:
-        live = settings.NOTE_AUTO_ADD and r["confidence"] == "high"
+        live = settings.NOTE_AUTO_ADD and sure
         extra = Addition.objects.create(question=q, title=r["title"][:200], blocks=r["blocks"],
-                                        status="live" if live else "pending")
+                                        model=model, status="live" if live else "pending")
         if live:
             out["message"] = "Added to this question's note."
             out["html"] = render_to_string("core/_addition.html", {"a": extra})

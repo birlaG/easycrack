@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 import tempfile
 from core import tasks
 from core.models import Addition, Exam, Material, Paper, Question, Doubt
-from core.services import ingest, insight, search
+from core.services import ingest, insight, llm, search
 
 
 @override_settings(MEDIA_ROOT=tempfile.mkdtemp())
@@ -233,3 +233,13 @@ class FlowTests(TestCase):
         for url in (f"exam/{self.exam.pk}/change/", "exam/add/", "paper/add/", "material/add/"):
             self.assertEqual(self.client.get(f"/admin/core/{url}").status_code, 200, url)
         self.assertEqual(self.client.get(f"/admin/core/question/{self.q.id}/change/").status_code, 200)
+
+    def test_free_model_answer_waits_for_approval(self):
+        self.login()
+        self.client.post(f"/q/{self.q.id}/answer/", {"chosen": "B"})
+        answer = llm.Answer(self.doubt_result())
+        answer.model = "gemini:free"
+        self.ask_doubt(answer)
+        extra = Addition.objects.get()
+        self.assertEqual((extra.status, extra.model), ("pending", "gemini:free"))
+        self.assertFalse(Doubt.objects.get().reusable)

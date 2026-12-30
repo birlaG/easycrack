@@ -97,6 +97,7 @@ class Insight(models.Model):
     status = models.CharField(max_length=12, choices=STATUS, default="pending")
     error = models.TextField(blank=True)
     checked = models.JSONField(default=list, blank=True, editable=False)  # material ids already merged
+    model = models.CharField("Written by", max_length=100, blank=True, editable=False)
 
 
 class Concept(models.Model):
@@ -134,6 +135,7 @@ class Addition(models.Model):
     blocks = models.JSONField(default=list)
     material = models.ForeignKey(Material, null=True, blank=True, editable=False, on_delete=models.SET_NULL,
                                  help_text="Set when it came from new material, empty for a doubt")
+    model = models.CharField("Written by", max_length=100, blank=True, editable=False)
     status = models.CharField(max_length=8, choices=STATES, default="pending")
     at = models.DateTimeField(auto_now_add=True)
 

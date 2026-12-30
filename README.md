@@ -16,9 +16,33 @@ questions and quick revision. It is written once and is the same for every stude
 
 Student site: http://127.0.0.1:8000  ·  Admin: http://127.0.0.1:8000/admin/
 
-For real uploads copy `.env.example` to `.env`, set `ANTHROPIC_API_KEY` (paid API, from the Claude
-Console), set `DJANGO_DEBUG=1` locally and remove the `REDIS_URL` line if you have no Redis.
+For real uploads copy `.env.example` to `.env`, add at least one AI key (below), set
+`DJANGO_DEBUG=1` locally and remove the `REDIS_URL` line if you have no Redis.
 Without Redis the admin page waits until processing finishes.
+
+## AI models
+Add any of these keys to `.env`. Each request goes to the first model in this order that has a key;
+if it fails or hits its limit, the next one is tried.
+
+| Order | Model | Key in `.env` | Cost |
+|---|---|---|---|
+| 1 | Claude Fable 5.2, then Opus 5.6 | `ANTHROPIC_API_KEY` | paid |
+| 2 | Gemini 4 Hydrogen, 3.8 Flash, 3.5 Flash-Lite | `GEMINI_API_KEY` (Google AI Studio) | free tier |
+| 3 | gpt-oss 120B | `GROQ_API_KEY` | free tier |
+| 4 | Any free model | `OPENROUTER_API_KEY` | free tier |
+| 5 | Your own (Ollama) | `LOCAL_AI_URL` and `LOCAL_AI_MODEL` | your server |
+
+After adding keys run `python manage.py check_ai`; it shows which models work.
+
+- Admin shows which model wrote each note and addition. Filter Questions by it, check the free-model
+  ones carefully, and **Regenerate** them later with a better model if you want.
+- Only Claude's confident doubt answers join the shared note by themselves; others wait in
+  **Additions** for your approval (`AI_TRUSTED` changes this).
+- Groq and local models read text only here, so scanned pages and photos go to the others.
+- Free limits can run out in the middle of a paper. Later, filter Questions by AI status `failed`
+  and regenerate.
+- Free tiers may use what you send to improve their products (Google's does). Send nothing private.
+- To change the order or models, set `AI_CHAIN` (see `.env.example`).
 
 ## The Bihar ADAE demo
 100 English questions. The booklet has **no answer key**: the answers were worked out by an AI and
@@ -44,9 +68,8 @@ the paper's answer key and check each changed question in Admin.
    A new paper needs nothing: "asked in" labels appear on old notes by themselves.
 
 ## Good to know
-- Model: `claude-fable-5-2` (most capable, $8 / $40 per million input / output tokens). Expect very
-  roughly $0.40-0.70 per question note (an estimate, not measured). Check the Console after one paper.
-  For cheaper runs set `AI_MODEL=claude-opus-5-6` or `claude-sonnet-5-6`.
+- Claude Fable 5.2 costs $8 / $40 per million input / output tokens, very roughly $0.40-0.70 per
+  question note (an estimate, not measured). Leave `ANTHROPIC_API_KEY` empty to use only free models.
 - Notes are written once, in the paper's language (empty = its first exam's language).
 - Upgrading from the first version: delete `db.sqlite3` and run `migrate` again.
 - The AI is not trained on your files. It searches them for each question, so new uploads are used
