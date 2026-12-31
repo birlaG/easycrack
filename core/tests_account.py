@@ -69,3 +69,18 @@ class MobileLoginTests(TestCase):
             self.assertIn("Unlocked", self.client.get("/plans/").content.decode())
         self.assertEqual(Order.objects.get().amount, 9900)
         self.assertIn(exam.name, self.client.get("/profile/").content.decode())
+
+    def test_landing_for_visitors_and_desk_for_students(self):
+        from django.core.management import call_command
+        call_command("load_bihar_adae", stdout=open("/dev/null", "w"))
+        page = self.client.get("/").content.decode()
+        self.assertIn('id="try"', page)
+        self.assertIn("Start free", page)
+        self.verify(self.send().context["shown"])
+        page = self.client.get("/").content.decode()
+        self.assertIn("Start your first paper", page)
+        self.assertNotIn('id="try"', page)
+        q = Exam.objects.get(slug="bihar-adae").papers.get().questions.first()
+        self.client.post(f"/q/{q.pk}/answer/", {"chosen": "A"})
+        self.assertIn("Resume paper", self.client.get("/").content.decode())
+        self.assertIn("accuracy", self.client.get("/profile/").content.decode())

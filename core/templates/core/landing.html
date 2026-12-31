@@ -1,0 +1,48 @@
+{% extends "core/base.html" %}{% load note %}
+{% block title %}EasyCrack: previous year papers with full notes{% endblock %}
+{% block width %}wide{% endblock %}
+{% block body %}
+<div class="hero">
+ <div>
+  <h1>Solve last year's paper. Learn everything around each question.</h1>
+  <p class="lead">Answer a previous year question, then open its full note: why the answer is right, what every other option means, and what could be asked next.</p>
+  <p class="actions"><a class="btn" href="/login/">Start free with your mobile number</a><a class="btn ghost" href="#exams">See exams</a></p>
+  <p class="mute">Each exam gives you free questions first. You pay once per exam, only if you want more.</p>
+ </div>
+ {% if sample %}<div class="sheet" id="try">
+  <small>Try one now. {{ sample.paper }}, question {{ sample.number }}</small>
+  <p class="pre">{{ sample.text }}</p>
+  {% for o in sample.options %}<button class="opt" data-ok="{% if o.label == sample.correct %}1{% endif %}">{{ o.label }}. {{ o.text }}</button>{% endfor %}
+  <div id="answer" hidden>
+   <p><b id="verdict"></b> {{ sample.insight.data.why_correct|hl }}</p>
+   <ul>{% for r in sample.insight.data.quick_revision|slice:":3" %}<li>{{ r|hl }}</li>{% endfor %}</ul>
+   {% if not sample.official %}<small>This answer is not from an official key.</small>{% endif %}
+  </div>
+ </div>{% endif %}
+</div>
+
+<h2>What you get after answering</h2>
+<dl class="gets">
+ <div><dt>A full note for the question</dt><dd>Every option explained, with tables, traps to avoid and a quick revision list.</dd></div>
+ <div><dt>Where it was asked before</dt><dd>Topics that also appear in other papers on the site are marked.</dd></div>
+ <div><dt>Your doubts answered</dt><dd>Ask under any note. Useful new points are added to it.</dd></div>
+ <div><dt>Mock tests and revision</dt><dd>Timed tests, your weak topics, and wrong answers that come back to you.</dd></div>
+</dl>
+
+<h2 id="exams">Exams</h2>
+<ul class="register">{% for e in exams %}
+ <li><div class="grow"><h3>{{ e.name }}</h3><span class="mute">{{ e.sets }} paper{{ e.sets|pluralize }}, {{ e.total }} questions</span></div>
+ <div>{% if e.price and paying %}<b>₹{{ e.price }}</b> once<br><span class="mute">{{ e.free_questions }} free questions</span>{% else %}<b>Free</b>{% endif %}</div>
+ <a class="btn ghost" href="/exam/{{ e.slug }}/">View papers</a></li>
+{% empty %}<li>No exams yet.</li>{% endfor %}</ul>
+<p class="mute">Explanations are written by AI and reviewed before publishing. Check important facts against your textbooks.</p>
+<script>
+document.querySelectorAll("#try .opt").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#try .opt").forEach(x => { x.disabled = true; if (x.dataset.ok) x.classList.add("good"); });
+  if (!b.dataset.ok) b.classList.add("bad");
+  document.querySelector("#verdict").textContent = b.dataset.ok ? "Correct." : "Not quite.";
+  document.querySelector("#answer").hidden = false;
+});
+</script>
+{% endblock %}
+{% block footer %}<footer><div><span>EasyCrack</span><a href="/plans/">Plans</a><a href="/login/">Log in</a></div></footer>{% endblock %}

@@ -1,6 +1,22 @@
-{% extends "core/base.html" %}{% block body %}
-<h1>Choose your exam</h1>
-{% for e in exams %}<a class="card exam" href="/exam/{{ e.slug }}/"><h3>{{ e.name }}</h3>
-<span class="mute">{{ e.description }}</span><br><span class="mute">{{ e.sets }} paper{{ e.sets|pluralize }} · {{ e.total }} questions{% if e.price %} · {{ e.free_questions }} free, then ₹{{ e.price }} once{% else %} · free{% endif %}</span></a>
-{% empty %}<p class="mute">No exams yet.</p>{% endfor %}
+{% extends "core/base.html" %}{% block width %}wide{% endblock %}
+{% block body %}
+<h1>{% if name %}Namaste, {{ name }}{% else %}Your study desk{% endif %}</h1>
+<div class="today">
+ <div class="resume">
+  {% if last %}<h2>Continue where you stopped</h2><p>{{ last }}</p><a class="btn" href="/paper/{{ last.pk }}/">Resume paper</a>
+  {% else %}<h2>Start your first paper</h2><p>Pick an exam below and answer one question.</p><a class="btn" href="#exams">Choose an exam</a>{% endif %}
+ </div>
+ <div class="due"><strong>{{ due }}</strong>question{{ due|pluralize }} to revise today<br>{% if due %}<a href="/revise/">Revise now</a>{% else %}<span class="mute">Wrong answers will appear here.</span>{% endif %}</div>
+</div>
+<dl class="figures"><div><dt>question{{ solved|pluralize }} solved</dt><dd>{{ solved }}</dd></div><div><dt>accuracy</dt><dd>{{ accuracy }}%</dd></div></dl>
+
+<h2 id="exams">Exams</h2>
+<ul class="register">{% for e in exams %}
+ <li><div class="grow"><h3><a href="/exam/{{ e.slug }}/">{{ e.name }}</a></h3>
+  <span class="mute">{{ e.sets }} paper{{ e.sets|pluralize }}, {{ e.total }} questions{% if e.done %}, {{ e.done }} solved{% endif %}</span>
+  <span class="progress"><i style="width:{{ e.pct }}%"></i></span></div>
+ <span>{% if e.owned %}<b>✔ Unlocked</b>{% elif e.price and paying %}{{ e.free_questions }} free, then ₹{{ e.price }}{% else %}Free{% endif %}</span>
+ {% if e.topic_count %}<a href="/exam/{{ e.slug }}/syllabus/">Syllabus</a>{% endif %}
+ <a class="btn ghost" href="/exam/{{ e.slug }}/">Open</a></li>
+{% empty %}<li>No exams yet.</li>{% endfor %}</ul>
 {% endblock %}

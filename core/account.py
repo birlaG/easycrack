@@ -8,7 +8,7 @@ from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
-from .models import Attempt, Device, Order, Profile
+from .models import Attempt, Device, MockTest, Order, Profile
 from .services import otp
 
 
@@ -81,6 +81,7 @@ class ProfileForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["target_exam"].empty_label = "Choose an exam"
         self.fields["target_exam"].queryset = self.fields["target_exam"].queryset.filter(active=True)
 
 
@@ -92,8 +93,12 @@ def profile(request):
         form.save()
         messages.success(request, "Profile saved.")
         return redirect("profile")
+    latest = dict(Attempt.objects.filter(user=request.user).order_by("at").values_list("question_id", "is_correct"))
     return render(request, "core/profile.html", {
         "row": row, "form": form,
+        "initial": ((row.name if row else request.user.username) or "S")[:1].upper(),
+        "accuracy": round(100 * sum(latest.values()) / len(latest)) if latest else 0,
+        "mocks": MockTest.objects.filter(user=request.user, finished__isnull=False).count(),
         "orders": Order.objects.filter(user=request.user, paid_at__isnull=False, revoked=False).select_related("exam"),
-        "solved": Attempt.objects.filter(user=request.user).values("question").distinct().count(),
+        "solved": len(latest),
         "device": Device.objects.filter(user=request.user).first()})

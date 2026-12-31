@@ -205,7 +205,7 @@ class FlowTests(TestCase):
         self.assertEqual(page.count("Sample Paper 1"), 1)
         self.assertIn("Second Exam</a>", self.client.get(f"/q/{self.q.id}/").content.decode())
         home = self.client.get("/").content.decode()
-        self.assertEqual(home.count("2 papers · 2 questions"), 2)
+        self.assertEqual(home.count("2 papers, 2 questions"), 2)
         # remove from one exam, the other keeps it
         paper = self.q.paper
         self.client.post("/admin/core/paper/", {"action": f"remove_exam_{second.pk}", "_selected_action": [paper.pk]})

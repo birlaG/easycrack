@@ -2,7 +2,7 @@
 from django.http import HttpResponse, JsonResponse
 
 WORKER = """
-const CACHE = "easycrack-v1";
+const CACHE = "easycrack-v2";
 const OFFLINE = "/static/offline.html";
 self.addEventListener("install", e => e.waitUntil(
   caches.open(CACHE).then(c => c.add(OFFLINE)).then(() => self.skipWaiting())));
@@ -23,7 +23,7 @@ def service_worker(request):
 def manifest(request):
     return JsonResponse({
         "name": "EasyCrack", "short_name": "EasyCrack", "start_url": "/", "scope": "/",
-        "display": "standalone", "background_color": "#fffdf6", "theme_color": "#14539a",
+        "display": "standalone", "background_color": "#fffdf6", "theme_color": "#15234a",
         "icons": [{"src": f"/static/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png",
                    "purpose": "any maskable"} for n in (192, 512)],
     }, content_type="application/manifest+json")

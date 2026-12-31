@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from .models import Addition, Attempt, Bookmark, Doubt, Exam, MockTest, Paper, Question
+from .models import Addition, Attempt, Bookmark, Doubt, Exam, MockTest, Paper, Profile, Question
 from .services import billing, insight as insights, llm, study
 
 
@@ -26,10 +26,33 @@ def _solved(user, **where):
 
 
 def home(request):
-    exams = Exam.objects.filter(active=True).annotate(
+    """Visitors get the landing page; students get their study desk."""
+    exams = list(Exam.objects.filter(active=True).annotate(
         total=Count("papers__questions", filter=Q(papers__questions__published=True)),
-        sets=Count("papers", filter=Q(papers__questions__published=True), distinct=True)).order_by("name")
-    return render(request, "core/home.html", {"exams": exams})
+        sets=Count("papers", filter=Q(papers__questions__published=True), distinct=True)).order_by("name"))
+    user = request.user
+    if not user.is_authenticated:
+        sample = (live().filter(insight__status="done", image="").exclude(review_note__startswith="Doubtful")
+                  .select_related("paper", "insight").order_by("paper_id", "number").first())
+        return render(request, "core/landing.html", {"exams": exams, "sample": sample})
+
+    from .learn import due_reviews  # learn imports this module
+    profile = Profile.objects.filter(user=user).first()
+    solved = _solved(user, question__in=live())
+    for e in exams:
+        ids = set(live().filter(paper__exams=e).values_list("pk", flat=True))
+        e.done = len(ids & solved.keys())
+        e.pct = round(100 * e.done / e.total) if e.total else 0
+        e.owned = billing.owns(user, e)
+        e.topic_count = e.topics.count()
+    # Bought exams first, then the one the student is preparing for.
+    target = profile.target_exam_id if profile else None
+    exams.sort(key=lambda e: (not e.owned, e.pk != target, e.name))
+    last = Attempt.objects.filter(user=user, question__in=live()).select_related("question__paper").order_by("-at", "-pk").first()
+    return render(request, "core/home.html", {
+        "exams": exams, "name": profile.name if profile else "", "solved": len(solved),
+        "accuracy": round(100 * sum(solved.values()) / len(solved)) if solved else 0,
+        "last": last.question.paper if last else None, "due": len(due_reviews(user)[0])})
 
 
 def exam(request, slug):
